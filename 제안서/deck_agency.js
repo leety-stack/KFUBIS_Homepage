@@ -290,6 +290,41 @@ CON.forEach((c, i) => {
   pageNo(s, 16);
 }
 
+/* 14-2 웹 접근성 인증 (옵션) — 무엇이고 왜 필요한지 */
+{
+  const s = pptx.addSlide(); s.background = { color: C.white };
+  label(s, "05", "OPTION  ·  WEB ACCESSIBILITY");
+  T(s, "웹 접근성 인증이란", { x: 0.6, y: 1.05, w: 6, h: 0.7, fontSize: 30, fontFace: EB, charSpacing: -1 });
+  T(s, "장애인·고령자를 포함한 누구나 홈페이지를 불편 없이 쓸 수 있는지, 정부가 지정한 인증기관이 심사해 인정하는 제도입니다.", { x: 0.62, y: 1.78, w: 5.7, h: 0.6, fontSize: 12, color: C.sub, lineSpacingMultiple: 1.4 });
+  // 무엇을
+  const W = [["누가 심사하나", "과학기술정보통신부가 지정한 웹 접근성 품질인증기관"], ["무엇을 보나", "한국형 웹 콘텐츠 접근성 지침(KWCAG 2.2) 33개 항목\n— 사진 설명, 키보드로만 쓰기, 글자 명도 대비, 화면 읽기 프로그램 호환 등"], ["받으면", "홈페이지에 인증마크 게시, 유효기간 1년 (매년 갱신 심사)"]];
+  W.forEach((w, i) => {
+    const y = 2.7 + i * 1.05;
+    s.addShape(pptx.ShapeType.line, { x: 0.6, y, w: 5.7, h: 0, line: { color: C.line, width: 0.75 } });
+    T(s, w[0], { x: 0.6, y: y + 0.14, w: 1.6, h: 0.3, fontSize: 12.5, fontFace: B });
+    T(s, w[1], { x: 2.2, y: y + 0.14, w: 4.1, h: 0.85, fontSize: 10.5, color: C.sub, lineSpacingMultiple: 1.35 });
+  });
+  // 왜 필요한가
+  s.addShape(pptx.ShapeType.rect, { x: 6.9, y: 1.05, w: 5.83, h: 5.6, fill: { color: C.dark }, line: { color: C.dark } });
+  T(s, "WHY", { x: 7.35, y: 1.45, w: 4, h: 0.25, fontSize: 9, fontFace: EB, color: C.red, charSpacing: 2 });
+  T(s, "왜 필요한가", { x: 7.35, y: 1.8, w: 5, h: 0.5, fontSize: 20, fontFace: B, color: C.white });
+  const Y = [["법적 의무", "장애인차별금지법에 따라 모든 법인 홈페이지는 웹 접근성을 보장해야 합니다. 인증은 그 준수를 객관적으로 증명하는 수단입니다."],
+    ["공공·대기업 발주처의 눈높이", "공공기관과 대기업은 접근성을 기본 요건으로 봅니다. 인증마크는 협력사로서 신뢰를 보여 줍니다."],
+    ["ESG · 사회적 책임", "새 ESG 메뉴의 ‘사회(S)’ 실천을 홈페이지에서 직접 보여 줍니다."],
+    ["모두에게 쓰기 쉬운 홈페이지", "고령자·휴대폰 사용자·저시력 이용자까지 읽기 쉬워지고, 구조가 정리돼 검색 노출에도 도움이 됩니다."]];
+  Y.forEach((q, i) => {
+    const y = 2.55 + i * 0.98;
+    T(s, "0" + (i + 1), { x: 7.35, y, w: 0.5, h: 0.3, fontSize: 11, fontFace: EB, color: C.red });
+    T(s, q[0], { x: 7.85, y: y - 0.02, w: 4.6, h: 0.3, fontSize: 13, fontFace: B, color: C.white });
+    T(s, q[1], { x: 7.85, y: y + 0.3, w: 4.6, h: 0.62, fontSize: 9.8, color: "9EA4AE", lineSpacingMultiple: 1.3 });
+  });
+  // 진행 방식
+  s.addShape(pptx.ShapeType.rect, { x: 0.6, y: 5.95, w: 5.7, h: 0.7, fill: { color: "FBEDED" }, line: { color: "F2C9C9", width: 0.75 } });
+  T(s, "옵션 · 비용 별도", { x: 0.78, y: 6.06, w: 2, h: 0.25, fontSize: 9.5, fontFace: EB, color: C.red });
+  T(s, "개발은 처음부터 인증 기준에 맞춰 진행하고, 심사는 구축 완료(오픈) 후 인증기관에 신청합니다.", { x: 0.78, y: 6.3, w: 5.4, h: 0.3, fontSize: 10, color: C.ink });
+  pageNo(s, 17);
+}
+
 /* 15 마무리 */
 {
   const s = pptx.addSlide(); s.background = { color: C.dark };
