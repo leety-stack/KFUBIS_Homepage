@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.screenshot(path=str(OUT / 'adm_board.png'))
     # 휴대폰 (시안 C·D·A 첫 화면)
     m = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
-    for k, f in [('A', 'A_기업정통형.html'), ('C', 'C_에디토리얼형.html'), ('D', 'D_데이터그리드형.html')]:
+    for k, f in [('A', 'A_기업정통형.html'), ('C', 'C_프로젝트하이라이트형.html'), ('D', 'D_라이프사이클형.html')]:
         m.goto((S / f).as_uri() + '?gate=0'); m.wait_for_timeout(2500)
         m.screenshot(path=str(OUT / f'mo_{k}.png'))
     b.close()

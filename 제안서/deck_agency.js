@@ -128,8 +128,8 @@ function phone(s, img, x, y, w) {
 const CON = [
   { k: "A", en: "Corporate\nClassic", ko: "기업 정통형", bg: C.navy, fg: C.white, sub: "C5D0E0", pal: ["1D395E", "BC1616", "FFFFFF"], kw: "전체 화면 사진 · 큰 영문 타이포 · 사업 바로가기 줄", fit: "공공기관·대기업에 무난하고 신뢰감 있는 첫인상", desc: "국내 대기업·건설사 홈페이지의 익숙한 구조에, 사진 위 큰 영문 타이포와 첫 화면 아래 사업분야 바로가기를 더했습니다." },
   { k: "B", en: "Project\nPortfolio", ko: "프로젝트 중심형", bg: "FFFFFF", fg: C.ink, sub: C.sub, pal: ["111111", "FFFFFF", "BC1616"], kw: "흰 바탕 · 큰 사진 · 실적 목록이 주인공", fit: "실적으로 말하는 설계사무소 같은 인상", desc: "설계사무소 포트폴리오처럼 실적 목록이 첫 화면의 중심입니다. 줄을 누르면 과제·수행·결과가 펼쳐집니다." },
-  { k: "C", en: "Editorial\nStory", ko: "에디토리얼형", bg: "F6F3EE", fg: C.ink, sub: C.sub, pal: ["F6F3EE", "1B1D22", "BC1616"], kw: "왼쪽 세로 메뉴 · 표지형 첫 화면 · 고정 목차 + 스크롤 이야기", fit: "회사의 이야기와 깊이를 차분하게 보여 주고 싶을 때", desc: "잡지처럼 읽히는 구성. 표지 같은 첫 화면에 명조 큰 제목, 사업분야는 왼쪽 목차가 멈춘 채 오른쪽 본부 이야기가 스크롤로 이어집니다." },
-  { k: "D", en: "Data\nGrid", ko: "데이터 그리드형", bg: "EEF1F5", fg: C.ink, sub: C.sub, pal: ["EEF1F5", "1D395E", "C8191B"], kw: "첫 화면 타일 8칸 · 조건으로 거르는 실적 찾기 · 단계형 문의", fit: "발주처가 원하는 정보를 바로 찾게 하고 싶을 때", desc: "큰 사진 대신 첫 화면을 타일로 나눠 숫자·실적 검색·최신 소식·실적증명 요청을 바로 누릅니다. 실적은 시설 유형·수행 범위로 걸러 찾습니다." }];
+  { k: "C", en: "Project\nHighlight", ko: "프로젝트 하이라이트형", bg: "13294B", fg: C.white, sub: "B9C6DA", pal: ["13294B", "C8191B", "FFFFFF"], kw: "대표 실적 + 정보 패널 · 실적증명·회사소개서 바로가기 줄 · 면허·인증·발주처", fit: "공공기관·대기업 발주처가 실적과 자격을 먼저 확인할 때", desc: "대표 프로젝트 사진 옆에 발주 구분·수행 범위·규모를 함께 보여 주고, 실적증명 요청과 회사소개서를 맨 위 줄에서 바로 찾게 했습니다." },
+  { k: "D", en: "Lifecycle", ko: "라이프사이클형", bg: C.off, fg: C.ink, sub: C.sub, pal: ["FFFFFF", "1D395E", "C8191B"], kw: "기획→설계→감리→성능시험→운영 5단계 · 발주처 유형별 안내 · 본부별 문의", fit: "건물 전 단계를 맡는 회사라는 점을 강조할 때", desc: "건물의 기획부터 운영까지 단계마다 담당 본부를 보여 주고, 공공·민간·산업 발주처별로 하는 일과 대표 실적을 나눠 안내합니다." }];
 CON.forEach((c, i) => {
   const s = pptx.addSlide(); s.background = { color: c.bg };
   const dark = c.fg === C.white;

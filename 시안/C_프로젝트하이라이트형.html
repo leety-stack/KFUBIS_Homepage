@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한방유비스 — 시안 C (프로젝트 하이라이트형)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* C · 프로젝트 하이라이트형 — 공공기관·대기업 발주처가 먼저 찾는 것(실적·면허·인증·실적증명)을 첫 화면부터 */
+:root{--navy:#13294b;--navy2:#1d395e;--red:#c8191b;--ink:#141a24;--sub:#5f6774;--line:#dde2e9;--bg:#f4f6f9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);line-height:1.6;word-break:keep-all;letter-spacing:-.01em;background:#fff}
+a{color:inherit;text-decoration:none}ul{list-style:none}img{display:block;max-width:100%}
+.wrap{max-width:1320px;margin:0 auto;padding:0 32px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.12em}
+.h2{font-size:clamp(26px,2.4vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.3;margin-top:8px}
+.more{font-size:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.more:hover{color:var(--red);border-color:var(--red)}
+
+/* 머리: 위 작은 줄(바로가기) + 주 메뉴 */
+.util{background:var(--navy);color:#c9d3e3;font-size:13px}
+.util .wrap{display:flex;justify-content:flex-end;gap:22px;height:38px;align-items:center}
+.util a:hover{color:#fff}.util .lg button{background:none;border:0;color:#8fa1bd;font:inherit;cursor:pointer;padding:0 2px}.util .lg button.on{color:#fff;font-weight:700}
+header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;height:80px}
+.hd .logo img{height:36px}
+.gnb{display:flex;margin-left:auto;margin-right:28px}
+.gnb>li{position:relative}
+.gnb>li>a{display:block;padding:0 22px;line-height:80px;font-size:16px;font-weight:700;transition:color .2s}
+.gnb>li>a:hover{color:var(--red)}
+.gnb .sub{position:absolute;left:50%;top:100%;transform:translateX(-50%);min-width:170px;background:#fff;border:1px solid var(--line);border-top:2px solid var(--red);padding:10px 0;display:none}
+.gnb>li:hover .sub{display:block}
+.gnb .sub a{display:block;padding:7px 20px;font-size:14px;color:var(--sub)}.gnb .sub a:hover{color:var(--ink);background:var(--bg)}
+.hd .cta{background:var(--red);color:#fff;padding:12px 20px;font-weight:700;font-size:15px}
+.ham{display:none;margin-left:auto;background:none;border:1px solid var(--line);padding:8px 12px;font:inherit;font-weight:700}
+.mnav{display:none}
+
+/* 첫 화면: 프로젝트 사진 + 정보 패널 */
+.hero{display:grid;grid-template-columns:1fr 440px;min-height:620px;border-bottom:1px solid var(--line)}
+.hero .ph{position:relative;overflow:hidden;background:#0d1b30}
+.hero .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.hero .ph img.on{opacity:1}
+.hero .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,22,42,.72),rgba(10,22,42,.05) 65%)}
+.hero .msg{position:absolute;z-index:1;left:56px;bottom:64px;color:#fff;max-width:620px}
+.hero .msg h1{font-size:clamp(32px,3.4vw,52px);line-height:1.22;font-weight:800;letter-spacing:-.035em;margin:12px 0 16px}
+.hero .msg p{font-size:17px;opacity:.9}
+.hero .msg .eyebrow{color:#ffb3b3}
+.panel{background:var(--navy);color:#fff;padding:44px 40px;display:flex;flex-direction:column}
+.panel .lb{font-size:13px;letter-spacing:.14em;color:#8fa1bd;font-weight:700}
+.panel h2{font-size:26px;line-height:1.35;margin:14px 0 26px;min-height:70px}
+.panel dl{display:grid;grid-template-columns:96px 1fr;border-top:1px solid #2b456d}
+.panel dt,.panel dd{padding:13px 0;border-bottom:1px solid #2b456d;font-size:14.5px}
+.panel dt{color:#8fa1bd}
+.panel .nav{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:28px}
+.panel .nav button{width:46px;height:46px;border:1px solid #4a6388;background:none;color:#fff;font-size:20px;cursor:pointer;transition:background .2s}
+.panel .nav button:hover{background:var(--red);border-color:var(--red)}
+.panel .nav span{font-size:14px;color:#8fa1bd;margin-left:6px}.panel .nav b{color:#fff}
+.panel .nav a{margin-left:auto;font-size:14px;font-weight:700;border-bottom:1px solid #fff}
+
+/* 핵심 지표 */
+.facts{border-bottom:1px solid var(--line)}
+.facts .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
+.facts div{padding:30px 24px;border-left:1px solid var(--line)}.facts div:first-child{border-left:0;padding-left:0}
+.facts b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.facts div>span{font-size:14px;color:var(--sub)}
+
+section.s{padding:96px 0}
+.s-h{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px}
+.s-h p{color:var(--sub);max-width:520px;margin-top:10px}
+
+/* 사업분야 */
+.biz{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink)}
+.biz article{padding:28px 26px 30px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.biz article:last-child{border-right:0}
+.biz .no{font-size:13px;color:var(--red);font-weight:800}
+.biz h3{font-size:21px;margin:8px 0 10px}
+.biz p{font-size:14.5px;color:var(--sub);min-height:68px}
+.biz .im{overflow:hidden;aspect-ratio:4/3;margin:20px 0 18px}
+.biz .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.biz article:hover .im img{transform:scale(1.04)}
+.biz ul li{font-size:14px;padding:7px 0;border-top:1px solid var(--line)}
+.biz ul li::before{content:"·";color:var(--red);font-weight:800;margin-right:6px}
+
+/* 주요 실적 */
+.bg{background:var(--bg)}
+.pj{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pj a{background:#fff;border:1px solid var(--line);transition:box-shadow .25s}
+.pj a:hover{box-shadow:0 14px 30px rgba(19,41,75,.12)}
+.pj .im{aspect-ratio:16/10;overflow:hidden}.pj img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.pj a:hover img{transform:scale(1.04)}
+.pj .bd{padding:22px 24px 24px}
+.pj .tg{display:flex;gap:6px;margin-bottom:10px}.pj .tg span{font-size:12px;font-weight:700;padding:3px 8px;border:1px solid var(--line);color:var(--sub)}
+.pj .tg span.k{border-color:var(--navy2);color:var(--navy2)}
+.pj h3{font-size:19px}
+.pj dl{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;font-size:13.5px;margin-top:12px;color:var(--sub)}
+.pj dt{color:#8b93a0}
+
+/* 발주처 */
+.cl{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cl div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);height:96px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#4a5260;text-align:center;padding:0 12px}
+.cl div small{display:block;font-size:12px;font-weight:500;color:#8b93a0}
+
+/* 인증·면허 */
+.cert{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.cert div{border:1px solid var(--line);background:#fff;padding:22px 18px;text-align:center}
+.cert i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 12px;border-radius:50%;background:var(--bg);color:var(--navy2);font-style:normal;font-weight:800;font-size:13px}
+.cert b{display:block;font-size:15px}.cert span{font-size:12.5px;color:var(--sub)}
+
+/* 소식·공지 */
+.bd2{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.board h3{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.board h3 a{font-size:22px;font-weight:400}
+.board li a{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
+.board li a:hover span{color:var(--red)}
+.board time{font-size:13px;color:#8b93a0;flex:none}
+
+/* 바로가기 띠 */
+.band{background:var(--navy2);color:#fff}
+.band .wrap{display:grid;grid-template-columns:1.3fr repeat(3,1fr)}
+.band .t{padding:44px 0}.band .t h2{font-size:26px;line-height:1.35}.band .t p{color:#b9c6da;margin-top:8px}
+.band a{padding:44px 30px;border-left:1px solid #34507a;display:flex;flex-direction:column;justify-content:space-between;transition:background .25s}
+.band a:hover{background:var(--red)}
+.band a b{font-size:18px}.band a span{font-size:13.5px;color:#c9d3e3}.band a i{font-style:normal;font-size:22px;margin-top:14px}
+
+footer{background:#0d1626;color:#9aa6b8;padding:44px 0 56px;font-size:13px}
+footer .in{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margin-top:10px}footer .lk a{color:#fff}
+.fam{display:flex;align-self:flex-start}.fam select{background:#18243a;color:#ccc;border:1px solid #2c3c58;padding:9px 10px;font:inherit}.fam button{background:#2c3c58;color:#fff;border:0;padding:0 14px;font:inherit;cursor:pointer}
+.mcta{display:none;position:fixed;left:0;right:0;bottom:0;grid-template-columns:1fr 1fr;z-index:45}
+.mcta a{text-align:center;padding:16px;font-weight:700;background:#fff;border-top:1px solid var(--line)}.mcta a.p{background:var(--red);color:#fff}
+
+@media (max-width:1150px){
+ .gnb,.hd .cta{display:none}.ham{display:block}
+ .mnav.open{display:grid;position:fixed;inset:118px 0 0;background:#fff;z-index:49;padding:12px 20px;align-content:start}
+ .mnav a{padding:14px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:17px}
+ .hero{grid-template-columns:1fr}.hero .ph{min-height:420px}.hero .msg{left:20px;right:20px;bottom:36px}
+ .facts .wrap{grid-template-columns:repeat(2,1fr)}.facts div{border-left:0;padding:20px 0;border-bottom:1px solid var(--line)}
+ .biz{grid-template-columns:1fr 1fr}.biz article{border-bottom:1px solid var(--line)}
+ .pj{grid-template-columns:1fr}.cl{grid-template-columns:1fr 1fr}.cert{grid-template-columns:repeat(3,1fr)}
+ .bd2{grid-template-columns:1fr}.band .wrap{grid-template-columns:1fr}.band a{border-left:0;border-top:1px solid #34507a;padding:26px 0}
+ .s-h{flex-direction:column;align-items:flex-start}
+ .mcta{display:grid}footer{padding-bottom:90px}
+}
+@media (max-width:600px){.wrap{padding:0 18px}.util .wrap{justify-content:space-between;gap:10px;font-size:12px}.util .hide-s{display:none}.biz{grid-template-columns:1fr}.cert{grid-template-columns:1fr 1fr}.panel{padding:30px 22px}}
+</style>
+</head>
+<body data-reveal=".s-h,.biz article,.pj a,.cert div">
+
+<div class="util"><div class="wrap">
+ <a href="#" data-en="Certificate of performance">실적증명 요청</a><a href="#" data-en="Company profile (PDF)">회사소개서</a><a class="hide-s" href="#" data-en="Careers">채용</a>
+ <span class="lg"><button class="on" data-l="ko" onclick="setLang('ko')">KOR</button><button data-l="en" onclick="setLang('en')">ENG</button></span>
+</div></div>
+<header><div class="wrap hd">
+ <a class="logo" href="#"><img src="img/logo_a.png" alt="한방유비스(주)"></a>
+ <ul class="gnb">
+  <li><a href="#" data-en="Company">회사소개</a><div class="sub"><a href="#" data-en="CEO Message">인사말</a><a href="#" data-en="Vision">경영이념</a><a href="#" data-en="Executives">임원진</a><a href="#" data-en="History">연혁</a><a href="#" data-en="Certifications">인증·수상</a><a href="#" data-en="Location">오시는 길</a></div></li>
+  <li><a href="#biz" data-en="Business">사업분야</a><div class="sub"><a href="#" data-en="Design">설계</a><a href="#" data-en="Supervision">감리</a><a href="#" data-en="Fire Research">방재연구</a><a href="#">R&amp;D Center</a></div></li>
+  <li><a href="#pj" data-en="Projects">주요실적</a></li>
+  <li><a href="#" data-en="R&amp;D">연구개발</a></li>
+  <li><a href="#">ESG</a><div class="sub"><a href="#" data-en="Environment">환경경영</a><a href="#" data-en="Safety &amp; Health">안전보건</a><a href="#" data-en="Quality">품질경영</a></div></li>
+  <li><a href="#news" data-en="Newsroom">홍보센터</a></li>
+  <li><a href="#" data-en="Careers">인재채용</a></li>
+ </ul>
+ <a class="cta" href="#" data-en="Project Inquiry">사업 문의</a>
+ <button class="ham" onclick="document.getElementById('mnav').classList.toggle('open')" aria-label="메뉴">MENU</button>
+</div></header>
+<nav class="mnav" id="mnav" onclick="this.classList.remove('open')"><a href="#" data-en="Company">회사소개</a><a href="#biz" data-en="Business">사업분야</a><a href="#pj" data-en="Projects">주요실적</a><a href="#" data-en="R&amp;D">연구개발</a><a href="#">ESG</a><a href="#news" data-en="Newsroom">홍보센터</a><a href="#" data-en="Careers">인재채용</a><a href="#" data-en="Project Inquiry">사업 문의</a></nav>
+
+<!-- 첫 화면: 대표 프로젝트 + 정보 패널 (버튼으로만 넘김) -->
+<section class="hero">
+ <div class="ph">
+  <img class="on" src="img/hero_airport.jpg" alt=""><img src="img/p_lotte.jpg" alt=""><img src="img/p_tower2.jpg" alt="">
+  <div class="msg"><span class="eyebrow">FIRE PROTECTION ENGINEERING SINCE 1947</span>
+   <h1 data-en="Fire safety for national<br>infrastructure and supertall towers">국가기간시설과 초고층의<br>화재 안전을 설계합니다</h1>
+   <p data-en="Class 1 fire protection design &amp; supervision · Performance-based design · AI fire engineering">1급 소방시설 설계·감리업 · 성능위주설계 · AI 소방 엔지니어링</p></div>
+ </div>
+ <aside class="panel" aria-live="polite">
+  <span class="lb">KEY PROJECT</span>
+  <h2 id="pt"></h2>
+  <dl><dt data-en="Client type">발주 구분</dt><dd id="pc"></dd><dt data-en="Scope">수행 범위</dt><dd id="ps"></dd><dt data-en="Scale">규모</dt><dd id="pz"></dd><dt data-en="Location">위치</dt><dd id="pl"></dd></dl>
+  <div class="nav"><button onclick="pj(-1)" aria-label="이전 프로젝트">‹</button><button onclick="pj(1)" aria-label="다음 프로젝트">›</button><span><b id="pn">01</b> / 03</span><a href="#pj" data-en="All projects">전체 실적</a></div>
+ </aside>
+</section>
+
+<!-- 핵심 지표 -->
+<div class="facts"><div class="wrap">
+ <div><b data-count="1947">1947</b><span data-en="Founded">설립</span></div>
+ <div><b data-en="Class 1">1급</b><span data-en="Fire protection design &amp; supervision license">소방시설 설계·감리업</span></div>
+ <div><b><span data-count="76">76</span></b><span data-en="Patents">특허</span></div>
+ <div><b><span data-count="20">20</span>+</b><span data-en="Government awards &amp; certifications">정부 포상·인증</span></div>
+ <div><b data-en="2 offices">2곳</b><span data-en="Overseas: Dalian · Hanoi">해외 지사 (대련·하노이)</span></div>
+</div></div>
+
+<!-- 사업분야 -->
+<section class="s" id="biz"><div class="wrap">
+ <div class="s-h"><div><span class="eyebrow">BUSINESS</span><h2 class="h2" data-en="Four divisions covering<br>the whole fire safety process">설계부터 감리, 연구까지<br>네 개 본부가 함께합니다</h2></div><a class="more" href="#" data-en="Business overview →">사업분야 자세히 →</a></div>
+ <div class="biz">
+  <article><span class="no">01</span><h3 data-en="Design">설계사업본부</h3><p data-en="Integrated fire strategy and system design under Korean codes and NFPA.">종합 방재계획과 소방시설 설계, 국내 법규와 NFPA 등 해외 기준 적용.</p><div class="im"><img src="img/p_tower1.jpg" alt=""></div><ul><li data-en="Fire strategy">종합 방재계획</li><li data-en="Plant &amp; hi-tech">플랜트·하이테크</li><li data-en="Dalian · Hanoi offices">대련·하노이 지사</li></ul></article>
+  <article><span class="no">02</span><h3 data-en="Supervision">감리사업본부</h3><p data-en="Fire, electrical, telecom and mechanical supervision.">소방·전기·통신·기계 공사감리, 초고층·국가기간시설 경험.</p><div class="im"><img src="img/p_tower4.jpg" alt=""></div><ul><li data-en="Fire supervision">소방 공사감리</li><li data-en="Electrical &amp; telecom">전기·정보통신 감리</li><li data-en="Mechanical">기계설비 감리</li></ul></article>
+  <article><span class="no">03</span><h3 data-en="Fire Research">방재연구소</h3><p data-en="Performance-based design and evacuation safety where codes fall short.">법규만으로 판단하기 어려운 건물의 성능위주설계와 피난 안전성 검토.</p><div class="im"><img src="img/p_tower3.jpg" alt=""></div><ul><li data-en="Performance-based design">성능위주설계</li><li data-en="Pre-disaster impact review">사전재난영향성검토</li><li data-en="Smoke TAB · Hot Smoke Test">제연 TAB · Hot Smoke Test</li></ul></article>
+  <article><span class="no">04</span><h3>R&amp;D Center</h3><p data-en="AI design review (ATC+) and the Fire Safety Big Data Center.">AI 설계 검토 솔루션(ATC+), 과기정통부 지정 소방안전 빅데이터센터.</p><div class="im"><img src="img/p_data.jpg" alt=""></div><ul><li data-en="AI fire engineering">AI 소방 엔지니어링</li><li data-en="National R&amp;D">국가 연구과제 수행</li><li data-en="Robots &amp; drones">소방 로봇·드론 실증</li></ul></article>
+ </div>
+</div></section>
+
+<!-- 주요 실적 -->
+<section class="s bg" id="pj"><div class="wrap">
+ <div class="s-h"><div><span class="eyebrow">PROJECTS</span><h2 class="h2" data-en="Proven on Korea's<br>landmark projects">국가 대표 시설에서<br>검증된 실적</h2><p data-en="Certificates of performance for bids are issued on request.">입찰·등록에 필요한 실적증명서는 요청하시면 확인 후 발급해 드립니다.</p></div><a class="more" href="#" data-en="All projects →">전체 실적 →</a></div>
+ <div class="pj">
+  <a href="#"><div class="im"><img src="img/hero_airport.jpg" alt=""></div><div class="bd"><div class="tg"><span class="k" data-en="Public">공공·국가기간</span><span data-en="Design">설계</span></div><h3 data-en="Incheon International Airport T2">인천국제공항 제2여객터미널</h3><dl><dt data-en="Scope">범위</dt><dd data-en="Fire protection design, Phase 4 expansion">소방설계 · 4단계 확장</dd><dt data-en="Client">발주처</dt><dd data-en="Incheon International Airport Corp.">인천국제공항공사</dd></dl></div></a>
+  <a href="#"><div class="im"><img src="img/p_lotte.jpg" alt=""></div><div class="bd"><div class="tg"><span class="k" data-en="Supertall">초고층·복합</span><span data-en="Design · Supervision">설계 · 감리</span></div><h3 data-en="Lotte World Tower">잠실 롯데월드타워</h3><dl><dt data-en="Scale">규모</dt><dd>B6F~123F · 805,872㎡ · 555m</dd><dt data-en="Location">위치</dt><dd data-en="Songpa-gu, Seoul">서울 송파구</dd></dl></div></a>
+  <a href="#"><div class="im"><img src="img/p_night.jpg" alt=""></div><div class="bd"><div class="tg"><span class="k" data-en="Industrial">산업·플랜트</span><span data-en="Supervision">감리</span></div><h3 data-en="Samsung Electronics Pyeongtaek P2">삼성전자 평택 P2</h3><dl><dt data-en="Scale">규모</dt><dd>B1F~8F · 592,077㎡</dd><dt data-en="Location">위치</dt><dd data-en="Pyeongtaek, Gyeonggi">경기 평택시</dd></dl></div></a>
+ </div>
+</div></section>
+
+<!-- 발주처 -->
+<section class="s"><div class="wrap">
+ <div class="s-h"><div><span class="eyebrow">CLIENTS</span><h2 class="h2" data-en="Trusted by public institutions<br>and leading companies">공공기관과 대기업이<br>함께해 온 회사</h2></div></div>
+ <div class="cl">
+  <div><span data-en="Incheon International Airport Corp.">인천국제공항공사</span><small data-en="Public">공공기관</small></div>
+  <div><span data-en="Government Complex">정부종합청사</span><small data-en="Government">정부</small></div>
+  <div><span data-en="USFK">주한미군</span><small data-en="Public">공공</small></div>
+  <div><span data-en="Lotte">롯데</span><small data-en="Conglomerate">대기업</small></div>
+  <div><span data-en="Hyundai Motor">현대자동차</span><small data-en="Conglomerate">대기업</small></div>
+  <div><span data-en="Hyundai Steel">현대제철</span><small data-en="Industrial">산업시설</small></div>
+  <div><span data-en="Samsung Electronics">삼성전자</span><small data-en="Industrial">산업시설</small></div>
+  <div><span data-en="Paradise">파라다이스</span><small data-en="Private">민간</small></div>
+ </div>
+</div></section>
+
+<!-- 인증·면허 -->
+<section class="s bg"><div class="wrap">
+ <div class="s-h"><div><span class="eyebrow">CREDENTIALS</span><h2 class="h2" data-en="Licenses and certifications">면허·인증·포상</h2></div><a class="more" href="#" data-en="All certifications →">인증·수상 전체 →</a></div>
+ <div class="cert">
+  <div><i>1급</i><b data-en="Design &amp; supervision">설계·감리업</b><span data-en="Registered 1995">1995 등록</span></div>
+  <div><i>ISO</i><b>ISO 9001 · 14001</b><span data-en="Quality · Environment">품질·환경경영</span></div>
+  <div><i>표창</i><b data-en="Presidential citation">대통령 표창</b><span>2023</span></div>
+  <div><i>R&amp;D</i><b data-en="Corporate R&amp;D center">기업부설연구소</b><span data-en="Excellent, 2020 · 2026">우수 지정 2020·2026</span></div>
+  <div><i>GS</i><b data-en="Software quality">GS 인증</b><span>KTL-GS-23-0028</span></div>
+  <div><i>AI</i><b data-en="AI technology">AI 기술 인증</b><span>CT8222-I0098</span></div>
+ </div>
+</div></section>
+
+<!-- 소식·공지 -->
+<section class="s" id="news"><div class="wrap bd2">
+ <div class="board"><h3><span data-en="News">새소식</span><a href="#" aria-label="더 보기">+</a></h3><ul>
+  <li><a href="#"><span data-en="UBIS ONE AI business portal demo">UBIS ONE AI 업무포털 시연회</span><time>2026.07.27</time></a></li>
+  <li><a href="#"><span data-en="Excellent corporate research institute designation">상반기 우수기업부설연구소 지정서 수여식</span><time>2026.07.27</time></a></li>
+  <li><a href="#"><span data-en="Kim Sang-il inaugurated as 6th CEO">제6대 김상일 대표이사 사장 취임</span><time>2026.04.06</time></a></li>
+  <li><a href="#"><span data-en="2025 Korea Nuclear Power Expo">2025 대한민국 원자력 대전</span><time>2025.12.03</time></a></li></ul></div>
+ <div class="board"><h3><span data-en="Notices · Careers">공지·채용</span><a href="#" aria-label="더 보기">+</a></h3><ul>
+  <li><a href="#"><span data-en="2026 recruitment: new and experienced">2026년 신입 및 경력사원 모집</span><time>2026.03.10</time></a></li>
+  <li><a href="#"><span data-en="MOU with Konkuk University">건국대학교 소방방재융합학과 MOU 체결</span><time>2025.10.15</time></a></li>
+  <li><a href="#"><span data-en="Minister of SMEs and Startups citation">중소벤처기업부 장관 표창 수여</span><time>2025.09.12</time></a></li>
+  <li><a href="#"><span data-en="Scholarship agreement with Korea Fire Meister High School">한국소방마이스터고등학교 장학금 지원 협약</span><time>2025.05.15</time></a></li></ul></div>
+</div></section>
+
+<!-- 바로가기 띠 -->
+<section class="band"><div class="wrap">
+ <div class="t"><h2 data-en="Planning a project?">프로젝트를 준비하고 계신가요?</h2><p data-en="TEL 02-2023-5000 · Reply within one business day">TEL 02-2023-5000 · 1영업일 안에 담당 본부가 연락드립니다</p></div>
+ <a href="#"><b data-en="Project inquiry">사업 문의</b><span data-en="Routed to the responsible division">담당 본부로 바로 전달</span><i>→</i></a>
+ <a href="#"><b data-en="Certificate of performance">실적증명 요청</b><span data-en="For bids and registration">입찰·등록용 발급</span><i>→</i></a>
+ <a href="#"><b data-en="Company profile">회사소개서</b><span data-en="PDF download">PDF 내려받기</span><i>↓</i></a>
+</div></section>
+
+<footer><div class="wrap in">
+ <div><img src="img/logo_w.png" alt="한방유비스(주)"><p data-en="Hanbang UBIS Co., Ltd. · 9F Seoul Forest IT Valley, 77 Seongsuil-ro, Seongdong-gu, Seoul<br>TEL +82-2-2023-5000 · FAX +82-2-2023-5007 · Business Reg. 220-81-15635">한방유비스(주) · 서울특별시 성동구 성수일로 77 서울숲IT밸리 9층 · 대표이사 최두찬, 김상일<br>TEL 02-2023-5000 · FAX 02-2023-5007 · 사업자등록번호 220-81-15635</p>
+  <div class="lk"><a href="#" data-en="Privacy Policy">개인정보처리방침</a><a href="#" data-en="Terms">이용약관</a><a href="#" data-en="No email collection">이메일무단수집거부</a></div></div>
+ <form class="fam" onsubmit="event.preventDefault();var v=this.s.value;if(v)window.open(v,'_blank','noopener')"><select name="s" aria-label="Family Site"><option value="">Family Site</option><option value="https://hanbang1947.co.kr">한방</option><option value="#kubis">k-UBIS (케이유비스)</option><option value="#ai">AI 계열사(가칭)</option><option value="#gw">그룹웨어 (직원용)</option></select><button type="submit">이동</button></form>
+</div></footer>
+<div class="mcta"><a href="tel:0220235000" data-en="Call">전화 문의</a><a class="p" href="#" data-en="Inquiry">사업 문의</a></div>
+
+<script>
+var lang = 'ko';
+var P = [
+  { ko: '인천국제공항 제2여객터미널', en: 'Incheon International Airport T2', c: ['공공 · 국가기간시설', 'Public · National infrastructure'], s: ['소방설계 (4단계 확장)', 'Fire protection design (Phase 4)'], z: ['국가 관문 공항 여객터미널', 'National gateway terminal'], l: ['인천 중구', 'Jung-gu, Incheon'] },
+  { ko: '잠실 롯데월드타워', en: 'Lotte World Tower', c: ['민간 · 초고층 복합', 'Private · Supertall mixed-use'], s: ['소방설계 · 감리', 'Design · Supervision'], z: ['B6F~123F · 805,872㎡ · 555m', 'B6F~123F · 805,872㎡ · 555m'], l: ['서울 송파구', 'Songpa-gu, Seoul'] },
+  { ko: '서울 여의도 Parc.1', en: 'Parc.1, Yeouido', c: ['민간 · 초고층 복합', 'Private · Supertall mixed-use'], s: ['소방설계 · 감리', 'Design · Supervision'], z: ['B7F~69F · 629,047㎡ · 333.7m', 'B7F~69F · 629,047㎡ · 333.7m'], l: ['서울 영등포구', 'Yeongdeungpo-gu, Seoul'] }];
+var k = 0, imgs = [].slice.call(document.querySelectorAll('.hero .ph img'));
+function paint() {
+  var p = P[k], e = lang === 'en' ? 1 : 0;
+  document.getElementById('pt').textContent = e ? p.en : p.ko;
+  ['c', 's', 'z', 'l'].forEach(function (f) { document.getElementById('p' + f).textContent = p[f][e]; });
+  document.getElementById('pn').textContent = '0' + (k + 1);
+  imgs.forEach(function (im, i) { im.classList.toggle('on', i === k); });
+}
+function pj(d) { k = (k + d + P.length) % P.length; paint(); } /* 자동 넘김 없음 — 버튼으로만 */
+function setLang(l) {
+  lang = l; document.documentElement.lang = l;
+  document.querySelectorAll('[data-en]').forEach(function (e) { if (e.dataset.ko === undefined) e.dataset.ko = e.innerHTML; e.innerHTML = l === 'en' ? e.dataset.en : e.dataset.ko; });
+  document.querySelectorAll('.lg button').forEach(function (b) { b.classList.toggle('on', b.dataset.l === l); });
+  paint();
+}
+setLang(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ko');
+</script>
+<script src="motion.js"></script>
+<script src="gate.js"></script>
+</body>
+</html>
