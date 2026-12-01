@@ -1,7 +1,7 @@
 // 관리자 메뉴 — 키는 server/pb_migrations/1764200001_seed.js 의 MENUS 와 같아야 함
 export type MenuKey =
   | "dash" | "main" | "banner" | "menu" | "page" | "popup"
-  | "works" | "news" | "rnd" | "certs" | "downloads" | "jobs"
+  | "works" | "news" | "rnd" | "certs" | "execs" | "timeline" | "downloads" | "jobs"
   | "inquiry" | "certreq" | "apply"
   | "company" | "i18n" | "seo" | "stats" | "history"
   | "users" | "roles" | "logins";
@@ -17,7 +17,7 @@ export const MENU: MenuGroup[] = [
     { key: "page", label: "페이지 편집", option: true, ready: true }, { key: "popup", label: "팝업", ready: true }] },
   { group: "게시판·콘텐츠", items: [
     { key: "works", label: "실적 관리", ready: true }, { key: "news", label: "소식·보도자료", ready: true }, { key: "rnd", label: "R&D 과제", ready: true },
-    { key: "certs", label: "인증·수상·특허", ready: true }, { key: "downloads", label: "자료실", ready: true }, { key: "jobs", label: "채용공고", ready: true }] },
+    { key: "certs", label: "인증·수상·특허", ready: true }, { key: "execs", label: "임원진", ready: true }, { key: "timeline", label: "연혁", ready: true }, { key: "downloads", label: "자료실", ready: true }, { key: "jobs", label: "채용공고", ready: true }] },
   { group: "고객", items: [{ key: "inquiry", label: "문의 관리", ready: true }, { key: "certreq", label: "실적증명 요청", ready: true }, { key: "apply", label: "입사 지원", ready: true }] },
   { group: "설정", items: [
     { key: "company", label: "회사 정보·하단 문구", ready: true }, { key: "i18n", label: "다국어 문구", ready: true },

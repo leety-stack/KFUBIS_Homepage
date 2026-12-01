@@ -15,6 +15,8 @@ def check(n, c): res.append(bool(c)); print(("  OK  " if c else "  !!  ") + n)
 
 # 홈페이지 양식으로 들어온 것처럼 접수 (비로그인)
 tok = requests.post(f"{PB}/api/collections/users/auth-with-password", json={"identity": EMAIL, "password": PW}).json()["token"]
+_st = requests.get(f"{PB}/api/collections/site_settings/records", headers={"Authorization": tok}).json()["items"][0]; _spam0 = _st.get("spam") or {"deny_words": "", "deny_ips": "", "per_hour": 5}
+requests.patch(f"{PB}/api/collections/site_settings/records/{_st['id']}", headers={"Authorization": tok}, json={"spam": {**_spam0, "per_hour": 0}})  # 시험 중 접수 한도 끔
 made = []
 r = requests.post(f"{PB}/api/collections/inquiries/records", data={"org": "화면시험공사", "name": "김시험", "position": "과장", "tel": "02-111-2222", "email": "ui@test.local", "org_type": "공공기관", "field": "감리", "message": "복합청사 감리 제안요청서를 보냅니다.", "agree": "true", "source": "나라장터(g2b.go.kr) → 실적 → 사업 문의"}, files={"attachments": ("RFP_시험.pdf", open(PDF, "rb"), "application/pdf")})
 made.append(("inquiries", r.json().get("id"))); check(f"홈페이지 문의 접수(첨부) {r.status_code}", r.status_code == 200)
@@ -55,7 +57,10 @@ try:
      check("발급 전 첨부 보내기 막힘", pg.locator("button", has_text="첨부해서 보내기").is_disabled())
      pg.set_input_files(".modal input[type=file]", str(PDF)); pg.wait_for_timeout(1200)
      check("실적증명서 올리기", pg.locator(".modal .f a.att").count() == 1)
-     m1 = len(mails()); pg.locator("button", has_text="첨부해서 보내기").click(); pg.wait_for_timeout(1800)
+     m1 = len(mails()); pg.locator("button", has_text="첨부해서 보내기").click()
+     try: pg.wait_for_function("() => ![...document.querySelectorAll('button')].some(b => b.innerText.includes('보내는 중'))", timeout=20000)
+     except Exception: pass
+     pg.wait_for_timeout(800)
      check("첨부 발송 → 발급 완료", pg.locator(".ibar select").first.input_value() == "발급 완료")
      time.sleep(1); check("첨부 메일 도착" + ("" if MAIL else " (수신기 없음)"), (not MAIL) or ("cert-ui@test.local" in mails()[m1:] and "application/pdf" in mails()[m1:]))
      pg.screenshot(path=str(OUT / "certreq.png")); pg.keyboard.press("Escape")
@@ -82,6 +87,7 @@ try:
      b.close()
 
 finally:
+ requests.patch(f"{PB}/api/collections/site_settings/records/{_st['id']}", headers={"Authorization": tok}, json={"spam": _spam0})
  for c, i in made:
     if i: requests.delete(f"{PB}/api/collections/{c}/records/{i}", headers={"Authorization": tok})
 print(f"\n{sum(res)}/{len(res)} 통과"); sys.exit(0 if all(res) else 1)

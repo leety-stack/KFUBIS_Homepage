@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pg.click("aside >> text=소식·보도자료"); pg.wait_for_timeout(600)
     pg.click("text=+ 새로 쓰기"); pg.wait_for_selector(".modal.on")
     pg.fill("#f_title_ko", "관리자 화면 시험 글"); pg.locator(".rte-a").first.click(); pg.keyboard.type("본문 시험입니다.")
-    pg.set_input_files('.filesin input[type=file]', PDF)
+    pg.set_input_files('.f:has(label:has-text("첨부 파일")) input[type=file]', PDF)
     pg.click(".m-ft >> text=임시저장"); pg.wait_for_selector(".modal.on", state="detached"); pg.wait_for_timeout(600)
     row = pg.locator(".blist-t tbody tr", has_text="관리자 화면 시험 글")
     check("소식 새 글 임시저장", row.count() == 1 and "임시저장" in row.inner_text())

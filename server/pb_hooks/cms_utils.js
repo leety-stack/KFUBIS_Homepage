@@ -23,9 +23,10 @@ module.exports = {
   send(to, subject, html, attachments) {
     const list = (Array.isArray(to) ? to : String(to || "").split(/[,;\s]+/)).map((x) => x.trim()).filter(Boolean);
     if (!list.length) throw new Error("받는 메일 주소가 없습니다");
-    const meta = $app.settings().meta;
+    const meta = $app.settings().meta, st = this.settings();
+    const fa = st && st.getString("mail_from"), fn = st && st.getString("mail_from_name"); // 회사 정보 › 발신 메일 (없으면 서버 설정)
     const msg = new MailerMessage({
-      from: { address: meta.senderAddress || "noreply@kfubis.co.kr", name: meta.senderName || "한방유비스" },
+      from: { address: fa || meta.senderAddress || "noreply@kfubis.co.kr", name: fn || meta.senderName || "한방유비스" },
       to: list.map((a) => ({ address: a })),
       subject: subject,
       html: html,

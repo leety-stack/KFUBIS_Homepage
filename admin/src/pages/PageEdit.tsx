@@ -5,8 +5,8 @@ import { useAuth } from "../lib/auth";
 import { errText, fileUrl, pb, showTime, type Rec } from "../lib/pb";
 
 type L2 = { ko: string; en: string };
-type Block = { t: "hero" | "text" | "text2" | "nums" | "cta" | "sign"; img?: string; bg?: string; sub?: L2; h?: L2; p?: L2; link?: string; items?: { v: string; l: L2 }[] };
-const NAMES: Record<Block["t"], string> = { hero: "제목 배너", text: "글·사진", text2: "사진·글", nums: "숫자 띠", cta: "문의 버튼", sign: "서명" };
+type Block = { t: "hero" | "text" | "text2" | "nums" | "cta" | "sign" | "links"; img?: string; bg?: string; sub?: L2; h?: L2; p?: L2; link?: string; items?: { v: string; l: L2 }[]; links?: { t: L2; sub: L2; url: string }[] };
+const NAMES: Record<Block["t"], string> = { hero: "제목 배너", text: "글·사진", text2: "사진·글", nums: "숫자 띠", cta: "문의 버튼", sign: "서명", links: "링크 목록" };
 const BGS = [["", "흰색"], ["#f5f6f8", "연회색"], ["#1d395e", "남색"], ["#111827", "검정"]];
 const DARK = new Set(["#1d395e", "#111827"]);
 const LINKS = [["inquiry", "사업 문의 양식"], ["tel", "전화 걸기"], ["profile", "회사소개서 내려받기"]];
@@ -18,6 +18,7 @@ const NEW: Record<Block["t"], () => Block> = {
   nums: () => ({ t: "nums", bg: "", items: [0, 1, 2].map(() => ({ v: "0", l: e2("설명") })) }),
   cta: () => ({ t: "cta", bg: "", link: "inquiry", h: e2("안내 문구"), p: { ko: "사업 문의", en: "Contact" } }),
   sign: () => ({ t: "sign", bg: "", p: e2("직함"), h: e2("이름") }),
+  links: () => ({ t: "links", bg: "", h: e2("제목"), links: [{ t: e2("이름"), sub: e2(""), url: "https://" }] }),
 };
 const same = (a: any, b: any) => JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
 
@@ -71,6 +72,7 @@ export default function PageEdit() {
     else if (x.t === "text" || x.t === "text2") inner = <div className={"b-text" + (x.t === "text2" ? " rev" : "")} style={st}><div><h3>{L(x.h)}</h3><p style={{ color: dark ? "#e5e7eb" : undefined }}>{L(x.p)}</p></div>{x.img ? <img src={img(x.img)} alt="" /> : <div style={{ aspectRatio: "4/3", background: "#e5e7eb", display: "grid", placeItems: "center", color: "#6b7280", fontSize: 12 }}>사진 없음</div>}</div>;
     else if (x.t === "nums") inner = <div className="b-nums" style={x.bg ? { background: x.bg, color: dark ? "#fff" : "#111" } : undefined}>{(x.items || []).map((it, k) => <div key={k}><b>{it.v}</b><span>{L(it.l)}</span></div>)}</div>;
     else if (x.t === "sign") inner = <div className="b-sign" style={st}>{L(x.p)}<b style={dark ? { color: "#fff" } : undefined}>{L(x.h)}</b></div>;
+    else if (x.t === "links") inner = <div style={{ ...st, padding: "28px 26px" }}><h3 style={{ fontSize: 19, marginBottom: 12 }}>{L(x.h)}</h3><ul style={{ display: "grid", gridTemplateColumns: mo ? "1fr" : "1fr 1fr", gap: "6px 24px", listStyle: "none", padding: 0 }}>{(x.links || []).map((k, n) => <li key={n} style={{ display: "flex", justifyContent: "space-between", gap: 8, borderBottom: "1px solid #e5e7eb", padding: "8px 0" }}><a href={k.url} target="_blank" rel="noreferrer" onClick={(e) => e.preventDefault()} style={{ color: "inherit" }}>{L(k.t)} ↗</a>{L(k.sub) && <small style={{ color: "#6b7280" }}>{L(k.sub)}</small>}</li>)}</ul></div>;
     else if (x.t === "cta") inner = <div className="b-cta" style={x.bg ? st : undefined}><strong>{L(x.h)}</strong><a>{L(x.p)}</a></div>;
     return <div key={i} className={"blk" + (i === bs ? " sel" : "")} data-name={NAMES[x.t]} onClick={() => setBs(i)}>{inner}</div>;
   };
@@ -120,6 +122,12 @@ export default function PageEdit() {
                 {tf("설명", it.l, (v) => change((n) => { n[bs].items![k].l[lang] = v; }))}</div>)}
                 {!ro && <div style={{ display: "flex", gap: 6 }}><button className="btn sm" disabled={(b.items || []).length >= 4} onClick={() => change((n) => n[bs].items!.push({ v: "0", l: e2("설명") }))}>+ 숫자</button><button className="btn sm" disabled={(b.items || []).length <= 1} onClick={() => change((n) => n[bs].items!.pop())}>− 숫자</button></div>}
                 <span className="help">숫자는 홈페이지에서 0부터 올라가며 표시됩니다</span></>}
+              {b.t === "links" && <>{tf("제목", b.h, (v) => change((n) => { n[bs].h![lang] = v; }))}
+                {(b.links || []).map((k, i) => <div key={i} style={{ border: "1px solid var(--line)", borderRadius: 8, padding: 10, display: "grid", gap: 6 }}>
+                  <div className="grid2">{tf("이름", k.t, (v) => change((n) => { n[bs].links![i].t[lang] = v; }))}{tf("구분", k.sub, (v) => change((n) => { n[bs].links![i].sub[lang] = v; }))}</div>
+                  <div className="f"><label>주소</label><input value={k.url} disabled={ro} onChange={(e) => change((n) => { n[bs].links![i].url = e.target.value.trim(); })} /></div>
+                  {!ro && <button className="btn sm" style={{ justifySelf: "end", color: "var(--pri)" }} onClick={() => change((n) => { n[bs].links!.splice(i, 1); })}>이 줄 삭제</button>}</div>)}
+                {!ro && <button className="btn sm" onClick={() => change((n) => { (n[bs].links = n[bs].links || []).push({ t: e2(""), sub: e2(""), url: "https://" }); })}>+ 링크 추가</button>}</>}
               {b.t === "sign" && <>{tf("직함", b.p, (v) => change((n) => { n[bs].p![lang] = v; }))}{tf("이름", b.h, (v) => change((n) => { n[bs].h![lang] = v; }))}</>}
               {b.t === "cta" && <>{tf("안내 문구", b.h, (v) => change((n) => { n[bs].h![lang] = v; }))}{tf("버튼 글자", b.p, (v) => change((n) => { n[bs].p![lang] = v; }))}
                 <div className="f"><label>버튼 연결</label><select value={b.link || "inquiry"} disabled={ro} onChange={(e) => change((n) => { n[bs].link = e.target.value; })}>{LINKS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div></>}

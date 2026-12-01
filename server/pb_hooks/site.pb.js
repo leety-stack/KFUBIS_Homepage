@@ -26,6 +26,13 @@ routerAdd("POST", "/api/site/hit", (e) => {
   const r = new Record($app.findCollectionByNameOrId("visits"));
   r.set("day", new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
   r.set("path", path); r.set("src", src); r.set("utm", utm); r.set("sid", sid); r.set("lang", b.lang === "en" ? "en" : "ko");
+  // 기기·브라우저·OS (주소만 보고 대략 구분, IP는 저장 안 함), 들어온 사이트, 검색어, 시간대(KST)
+  r.set("device", /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) ? "태블릿" : /Mobi|iPhone|Android/i.test(ua) ? "모바일" : "PC");
+  r.set("browser", /Edg\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "삼성 인터넷" : /Whale\//.test(ua) ? "웨일" : /NAVER\(/.test(ua) ? "네이버 앱" : /KAKAOTALK/i.test(ua) ? "카카오톡" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "기타");
+  r.set("os", /Windows/.test(ua) ? "Windows" : /iPhone|iPad|iOS/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "기타");
+  if (host && host !== self) r.set("ref_host", host.replace(/^www\./, "").slice(0, 60));
+  try { const q = (ref.match(/[?&](?:query|q|wd|p|keyword)=([^&#]+)/) || [])[1]; if (q) r.set("keyword", decodeURIComponent(q.replace(/\+/g, " ")).slice(0, 100)); } catch (_) {}
+  r.set("hour", new Date(Date.now() + 9 * 3600e3).getUTCHours());
   $app.save(r);
   return e.noContent(204);
 });
@@ -41,15 +48,18 @@ routerAdd("GET", "/api/site/page", (e) => {
 routerAdd("GET", "/sitemap.xml", (e) => {
   const base = (() => { try { const s = $app.findFirstRecordByFilter("seo_site", "id != ''"); return (s.getString("site_url") || "https://kfubis.co.kr").replace(/\/+$/, ""); } catch (_) { return "https://kfubis.co.kr"; } })();
   const paths = { "/": 1 };
-  try { $app.findRecordsByFilter("seo_pages", "path != ''", "sort", 500, 0).forEach((r) => (paths[r.getString("path")] = 1)); } catch (_) {}
+  const meta = {}, skip = {}; // 검색 노출 › 페이지별 사이트맵 우선순위·갱신 주기·제외
+  try { $app.findRecordsByFilter("seo_pages", "path != ''", "sort", 500, 0).forEach((r) => { const p = r.getString("path"); if (r.getBool("no_sitemap")) { skip[p] = 1; return; } paths[p] = 1; meta[p] = { pr: r.getFloat("priority"), cf: r.getString("changefreq") }; }); } catch (_) {}
   try { $app.findRecordsByFilter("menus", "visible = true && slug != '' && (link_type = 'page' || link_type = 'board')", "sort", 500, 0).forEach((r) => (paths["/" + r.getString("slug").replace(/^\/+/, "")] = 1)); } catch (_) {}
   try { $app.findRecordsByFilter("pages", "published != ''", "", 500, 0).forEach((r) => (paths["/" + r.getString("slug").replace(/^\/+/, "")] = 1)); } catch (_) {}
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const url = (p) => {
     const ko = base + (p === "/" ? "/" : p), en = base + "/en" + (p === "/" ? "/" : p);
-    return `<url><loc>${esc(ko)}</loc><xhtml:link rel="alternate" hreflang="ko" href="${esc(ko)}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(en)}"/></url>`;
+    const m = meta[p] || {};
+    const extra = (m.cf ? `<changefreq>${m.cf}</changefreq>` : "") + (m.pr ? `<priority>${m.pr.toFixed(1)}</priority>` : "");
+    return `<url><loc>${esc(ko)}</loc>${extra}<xhtml:link rel="alternate" hreflang="ko" href="${esc(ko)}"/><xhtml:link rel="alternate" hreflang="en" href="${esc(en)}"/></url>`;
   };
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${Object.keys(paths).map(url).join("\n")}\n</urlset>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${Object.keys(paths).filter((p) => !skip[p]).map(url).join("\n")}\n</urlset>`;
   e.response.header().set("Content-Type", "application/xml; charset=utf-8");
   return e.string(200, xml);
 });
@@ -88,7 +98,14 @@ routerAdd("GET", "/api/cms/stats", (e) => {
   const orgs = q("SELECT org_type AS name, COUNT(*) AS n FROM inquiries WHERE created >= {:f} GROUP BY org_type ORDER BY n DESC", { f: ufrom }, { name: "", n: 0 });
   const inquiries = orgs.reduce((a, r) => a + r.n, 0);
   const labels = {}; try { $app.findRecordsByFilter("seo_pages", "id != ''", "", 500, 0).forEach((r) => (labels[r.getString("path")] = r.getString("label"))); } catch (_) {}
+  // 기존 관리자 "방문 통계" 항목: 시간대·기기·브라우저·OS·검색어·들어온 사이트, 접속 기록(IP 없음)
+  const grp = (col, lim) => q(`SELECT ${col} AS name, COUNT(DISTINCT sid) AS n FROM visits WHERE day >= {:f} AND day <= {:t} AND ${col} != '' GROUP BY ${col} ORDER BY n DESC LIMIT ${lim}`, { f: from, t: to }, { name: "", n: 0 }).map((r) => ({ name: r.name, n: r.n }));
+  const hrs = q("SELECT hour AS h, COUNT(*) AS n FROM visits WHERE day >= {:f} AND day <= {:t} GROUP BY hour", { f: from, t: to }, { h: 0, n: 0 });
+  const hours = Array.from({ length: 24 }, (_, h) => (hrs.find((r) => r.h === h) || { n: 0 }).n);
+  const recent = q("SELECT created, path, src, device, browser, os, ref_host, keyword FROM visits ORDER BY created DESC LIMIT 100", {}, { created: "", path: "", src: "", device: "", browser: "", os: "", ref_host: "", keyword: "" })
+    .map((r) => ({ at: r.created, path: r.path, src: r.src, device: r.device, browser: r.browser, os: r.os, host: r.ref_host, keyword: r.keyword }));
   return e.json(200, {
+    hours, devices: grp("device", 5), browsers: grp("browser", 10), oses: grp("os", 10), keywords: grp("keyword", 30), hosts: grp("ref_host", 30), recent,
     from, to, days, visitors, views, prev, en, inquiries, series,
     sources: sources.map((r) => ({ name: r.name, n: r.n })), utms: utms.map((r) => ({ name: r.name, n: r.n })),
     pages: pages.map((r) => ({ path: r.path, label: labels[r.path] || "", n: r.n, v: r.v })),

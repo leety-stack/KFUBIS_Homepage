@@ -1,6 +1,6 @@
 // 변경 이력 공통 함수 — history.pb.js 에서 require
 const MENU = {
-  works: "works", news: "news", rnd: "rnd", certs: "certs", downloads: "downloads", jobs: "jobs",
+  works: "works", news: "news", rnd: "rnd", certs: "certs", executives: "execs", timeline: "timeline", downloads: "downloads", jobs: "jobs",
   menus: "menu", banners: "banner", popups: "popup", main_sections: "main", site_settings: "company",
   pages: "page", i18n: "i18n", seo_pages: "seo", seo_site: "seo", roles: "roles", users: "users",
 };

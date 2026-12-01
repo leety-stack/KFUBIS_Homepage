@@ -24,6 +24,8 @@ def check(name, cond):
     print(("  OK  " if cond else "  !!  ") + name); ok += cond; fail += (not cond)
 
 top = login(*ADMIN); check("최고 관리자 로그인", bool(top))
+_st0 = req("GET", "/api/collections/site_settings/records", token=top)[1]["items"][0]; _spam0 = _st0.get("spam") or {"deny_words": "", "deny_ips": "", "per_hour": 5}
+req("PATCH", f"/api/collections/site_settings/records/{_st0['id']}", {"spam": {**_spam0, "per_hour": 0}}, token=top)  # 시험 중에는 접수 한도 끔
 roles = {r["name"]: r["id"] for r in req("GET", "/api/collections/roles/records?perPage=50", token=top)[1]["items"]}
 
 # 테스트 계정 만들기 (있으면 지우고)
@@ -249,7 +251,56 @@ req("PATCH", f"/api/collections/i18n/records/{ik['id']}", {"en": ik["en"]}, toke
 for i in [promo_id, pg2_id]: req("DELETE", f"/api/collections/users/records/{i}", token=top)
 req("DELETE", f"/api/collections/roles/records/{r2}", token=top)
 
+# ── 기존 관리자 기능 (연혁·스팸 막기·검색 기본설정·사이트맵·통계 항목·조회수) ──
+promo2_id = mkuser("promo2@test.local", "홍보 담당"); promo2 = login("promo2@test.local", "test-12345")
+s, t1 = req("POST", "/api/collections/timeline/records", {"year": 2013, "month": 3, "text_ko": "시험 연혁", "status": "게시"}, token=promo2)
+check(f"연혁 등록 → 구간 자동 ({s}, {t1.get('era')})", s == 200 and t1.get("era") == "2010 ~ 2019")
+s, t2 = req("POST", "/api/collections/timeline/records", {"year": 2024, "text_ko": "시험 연혁 임시", "status": "임시저장"}, token=promo2)
+s, d = req("GET", "/api/collections/timeline/records?perPage=200&filter=" + urllib.parse.quote('text_ko~"시험 연혁"'))
+check(f"비로그인은 게시한 연혁만 봄 ({d.get('totalItems')}건)", d.get("totalItems") == 1)
+s, _ = req("PATCH", f"/api/collections/timeline/records/{t1['id']}", {"year": 2021}, token=promo2); check(f"연도 바꾸면 구간도 ({req('GET', f'/api/collections/timeline/records/{t1[chr(105)+chr(100)]}', token=top)[1].get('era')})", req("GET", f"/api/collections/timeline/records/{t1['id']}", token=top)[1].get("era") == "2020 ~")
+s, _ = req("POST", "/api/collections/timeline/records", {"year": 2020, "text_ko": "x", "status": "게시"}, token=bonbu); check(f"권한 없으면 연혁 못 넣음 ({s})", s in (400, 403))
+for x in [t1, t2]: req("DELETE", f"/api/collections/timeline/records/{x['id']}", token=top)
+# 스팸 막기
+base = {"org": "스팸시험", "name": "x", "tel": "1", "agree": True, "message": "문의"}
+r = requests.post(f"{B}/api/collections/inquiries/records", json={**base, "website": "http://x.example"}); check(f"숨은 칸 채운 자동 접수 막힘 ({r.status_code})", r.status_code == 400)
+r = requests.post(f"{B}/api/collections/inquiries/records", json={**base, "message": "a http://1.x http://2.x http://3.x"}); check(f"링크 3개 이상 막힘 ({r.status_code})", r.status_code == 400)
+req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"spam": {"deny_words": "카지노\nseo service", "deny_ips": "", "per_hour": 0}}, token=top)
+r = requests.post(f"{B}/api/collections/inquiries/records", json={**base, "message": "Best SEO Service for you"}); check(f"금지어 막힘 (대소문자 무시) ({r.status_code})", r.status_code == 400)
+req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"spam": {"deny_words": "", "deny_ips": "127.0.0.*", "per_hour": 0}}, token=top)
+r = requests.post(f"{B}/api/collections/inquiries/records", json=base); check(f"차단 IP 막힘 ({r.status_code})", r.status_code == 400)
+req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"spam": {"deny_words": "", "deny_ips": "", "per_hour": 1}}, token=top)
+r = requests.post(f"{B}/api/collections/inquiries/records", json=base); check(f"시간당 접수 한도 넘으면 막힘 ({r.status_code})", r.status_code == 400)
+req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"spam": {"deny_words": "", "deny_ips": "", "per_hour": 0}}, token=top)
+s, d = req("POST", "/api/collections/inquiries/records", base, token=None); check(f"정상 문의는 접수 ({s})", s == 200)
+if d.get("id"): req("DELETE", f"/api/collections/inquiries/records/{d['id']}", token=top)
+s, _ = req("GET", "/api/collections/form_hits/records"); check(f"접수 기록(IP)은 아무도 못 봄 ({s})", s in (403, 404) or _.get("totalItems", 0) == 0)
+# 검색 노출 기본설정: 추가 머리 태그는 최고 관리자만
+site2 = req("GET", "/api/collections/seo_site/records")[1]["items"][0]
+s, _ = req("PATCH", f"/api/collections/seo_site/records/{site2['id']}", {"keywords": "소방설계, 소방감리"}, token=promo2); check(f"홍보 담당 키워드 저장 ({s})", s == 200)
+s, _ = req("PATCH", f"/api/collections/seo_site/records/{site2['id']}", {"head_extra": "<script>x</script>"}, token=promo2); check(f"추가 머리 태그는 최고 관리자만 ({s})", s in (400, 403, 404))
+s, _ = req("PATCH", f"/api/collections/seo_site/records/{site2['id']}", {"head_extra": "<meta name='x' content='1'>"}, token=top); check(f"최고 관리자는 추가 머리 태그 저장 ({s})", s == 200)
+req("PATCH", f"/api/collections/seo_site/records/{site2['id']}", {"head_extra": "", "keywords": site2.get("keywords", "")}, token=top)
+# 사이트맵 우선순위·제외
+sp = next(x for x in req("GET", "/api/collections/seo_pages/records?perPage=50")[1]["items"] if x["path"] == "/projects")
+req("PATCH", f"/api/collections/seo_pages/records/{sp['id']}", {"priority": 0.8, "changefreq": "weekly"}, token=top)
+sm = requests.get(f"{B}/sitemap.xml").text; check("사이트맵에 우선순위·갱신 주기", "<priority>0.8</priority>" in sm and "<changefreq>weekly</changefreq>" in sm)
+req("PATCH", f"/api/collections/seo_pages/records/{sp['id']}", {"no_sitemap": True}, token=top)
+check("사이트맵에서 빼기", "/projects<" not in requests.get(f"{B}/sitemap.xml").text)
+req("PATCH", f"/api/collections/seo_pages/records/{sp['id']}", {"no_sitemap": False, "priority": 0, "changefreq": ""}, token=top)
+# 통계: 기기·브라우저·OS·검색어·시간대·들어온 사이트
+requests.post(f"{B}/api/site/hit", json={"path": "/", "ref": "https://search.naver.com/search.naver?query=%EC%86%8C%EB%B0%A9%EC%84%A4%EA%B3%84", "sid": "t" + uuid.uuid4().hex[:12]}, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36"})
+s, st = req("GET", "/api/cms/stats?days=1", token=top)
+check("통계: 기기·브라우저·OS·검색어·시간대·사이트·접속 기록", any(x["name"] == "모바일" for x in st.get("devices", [])) and any(x["name"] == "Android" for x in st.get("oses", [])) and any(x["name"] == "소방설계" for x in st.get("keywords", [])) and sum(st.get("hours", [])) > 0 and st.get("recent") and "ip" not in json.dumps(st.get("recent")[0]).lower())
+# 소식 조회수
+s, nw = req("POST", "/api/collections/news/records", {"cat": "새소식", "title_ko": "조회수 시험", "status": "게시", "publish_at": "2026-01-01 00:00:00.000Z", "event_date": "2026-01-05 00:00:00.000Z"}, token=top)
+for _ in range(3): requests.post(f"{B}/api/site/view", json={"coll": "news", "id": nw.get("id")})
+check(f"소식 조회수·행사 날짜 ({req('GET', f'/api/collections/news/records/{nw.get(chr(105)+chr(100))}', token=top)[1].get('views')})", req("GET", f"/api/collections/news/records/{nw.get('id')}", token=top)[1].get("views") == 3)
+req("DELETE", f"/api/collections/news/records/{nw.get('id')}", token=top)
+req("DELETE", f"/api/collections/users/records/{promo2_id}", token=top)
+
 # 정리
+req("PATCH", f"/api/collections/site_settings/records/{_st0['id']}", {"spam": _spam0}, token=top)
 req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"dept_emails": _de}, token=top)
 for c, i in [("works", wid), ("jobs", jid), ("news", nid)]:
     if i: req("DELETE", f"/api/collections/{c}/records/{i}", token=top)

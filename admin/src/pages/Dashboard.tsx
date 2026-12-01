@@ -14,6 +14,14 @@ export default function Dashboard() {
   const [expiring, setExpiring] = useState<Rec[]>([]);
   const [recent, setRecent] = useState<Recent[]>([]);
   const [pending, setPending] = useState<{ key: string; label: string; n: number }[]>([]);
+  const [vis, setVis] = useState<{ today: number; d30: number; prev: number; pc: number; mo: number } | null>(null);
+  useEffect(() => {
+    if (level("stats") <= 0) return;
+    Promise.all([pb.send("/api/cms/stats?days=1", {}), pb.send("/api/cms/stats?days=30", {})]).then(([a, b]: any[]) => {
+      const dv = (n: string) => (b.devices || []).filter((d: any) => d.name === n).reduce((x: number, d: any) => x + d.n, 0);
+      setVis({ today: a.visitors, d30: b.visitors, prev: b.prev, pc: dv("PC"), mo: dv("모바일") + dv("태블릿") });
+    }).catch(() => {});
+  }, []); // eslint-disable-line
 
   useEffect(() => {
     (async () => {
@@ -67,6 +75,11 @@ export default function Dashboard() {
           {!recent.length && <li className="sub">아직 없습니다</li>}
         </ul></section>
       </div>
+      {vis && <section className="panel"><div className="panel-hd"><h2>방문자</h2><Link className="btn sm" to="/stats">통계 자세히</Link></div>
+        <div className="tbl"><table><thead><tr><th>구분</th><th>방문자</th><th>PC</th><th>모바일</th></tr></thead><tbody>
+          <tr><td>오늘</td><td><b>{vis.today.toLocaleString()}</b></td><td className="sub" colSpan={2}>—</td></tr>
+          <tr><td>최근 30일</td><td><b>{vis.d30.toLocaleString()}</b>{vis.prev ? <span className="sub"> (지난 30일 {vis.prev.toLocaleString()})</span> : null}</td><td>{vis.pc.toLocaleString()}</td><td>{vis.mo.toLocaleString()}</td></tr>
+        </tbody></table></div></section>}
     </section>
   );
 }

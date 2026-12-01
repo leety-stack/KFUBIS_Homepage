@@ -6,6 +6,7 @@ export interface FieldDef {
   name: string; label: string; type: FieldType;
   options?: string[]; required?: boolean; full?: boolean; placeholder?: string; help?: string;
   multiple?: boolean; // files
+  accept?: string; // files: 고를 수 있는 종류 (예: "image/*")
 }
 
 /** 폼 값: 일반 값, 새로 고른 파일(File / File[]), 지울 파일 목록(`name-`) */
@@ -81,7 +82,7 @@ function FilesInput({ f, vals, set, rec, disabled }: { f: FieldDef; vals: FormVa
         <div key={n} className="fi"><a href={fileUrl(rec!, n)} target="_blank" rel="noreferrer">📎 {n.replace(/_[a-z0-9]{10}(\.\w+)$/i, "$1")}</a>{!disabled && <button type="button" className="btn sm ghost" onClick={() => set(f.name + "__del", [...del, n])}>지우기</button>}</div>
       ))}
       {added.map((x, i) => <div key={i} className="fi"><span>➕ {x.name}</span><button type="button" className="btn sm ghost" onClick={() => set(f.name + "__new", added.filter((_, j) => j !== i))}>빼기</button></div>)}
-      {!disabled && <label className="drop">파일을 눌러서 선택 · PDF·HWP·ZIP 50MB까지<input type="file" hidden multiple={f.multiple} onChange={(e) => { const xs = Array.from(e.target.files || []); set(f.name + "__new", f.multiple ? [...added, ...xs] : xs.slice(0, 1)); e.target.value = ""; }} /></label>}
+      {!disabled && <label className="drop">{f.accept?.startsWith("image") ? "사진을 눌러서 선택 · 여러 장 한 번에, 15MB까지" : "파일을 눌러서 선택 · PDF·HWP·ZIP 50MB까지"}<input type="file" hidden accept={f.accept} multiple={f.multiple} onChange={(e) => { const xs = Array.from(e.target.files || []); set(f.name + "__new", f.multiple ? [...added, ...xs] : xs.slice(0, 1)); e.target.value = ""; }} /></label>}
     </div>
   );
 }
