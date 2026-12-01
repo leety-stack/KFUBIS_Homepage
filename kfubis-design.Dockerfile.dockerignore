@@ -1,0 +1,5 @@
+# kfubis-design.Dockerfile 빌드 때 admin/ 에서 빼고 보낼 것
+node_modules
+dist
+tests
+*.log

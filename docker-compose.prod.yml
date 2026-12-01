@@ -1,0 +1,59 @@
+# 한방유비스 홈페이지 — 서버 배포용 (docker-compose.yml 은 개발용 원본, 서버에서는 이 파일을 씀)
+# 관리자 화면(admin)은 빌드 결과(admin/dist)를 웹서버에서 서비스하고 /api 를 PocketBase로 넘긴다
+#
+#   docker compose -f docker-compose.prod.yml up -d --build                  전체 (PocketBase + 시안 + 관리자 화면)
+#   docker compose -f docker-compose.prod.yml up -d --build kfubis-design   시안 + 관리자 화면만
+#   docker compose -f docker-compose.prod.yml restart kfubis-design    kfubis-design.conf 를 바꿨을 때
+#   docker compose -f docker-compose.prod.yml down                     중지
+#
+# 개발용 docker-compose.yml 이 바뀌면(PocketBase 설정 등) 이 파일에도 같이 반영할 것
+services:
+  pocketbase:
+    build: ./server
+    container_name: kfubis-cms-pocketbase
+    environment:
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL} # PocketBase 시스템 관리자 (/_/)
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD}
+      CMS_ADMIN_EMAIL: ${CMS_ADMIN_EMAIL} # 관리자 화면 첫 계정 (처음 한 번만 생성)
+      CMS_ADMIN_PASSWORD: ${CMS_ADMIN_PASSWORD}
+    volumes:
+      - ./server/pb_data:/pb/pb_data
+      - ./server/pb_migrations:/pb/pb_migrations
+      - ./server/pb_hooks:/pb/pb_hooks
+    networks:
+      - web-network
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8090/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 시안 + 관리자 화면 nginx (설정: kfubis-design.conf, 이미지: kfubis-design.Dockerfile)
+  #   시안:        "시안" 폴더를 그대로 연결 → 시안 파일을 바꾸거나 git pull 하면 새로고침만으로 반영
+  #   관리자 화면: admin/ 을 빌드해 이미지에 넣음 → admin/ 이 바뀌면 up -d --build kfubis-design
+  # 바깥에 연 포트 없음. Nginx Proxy Manager(NPM)와 같은 web-network(외부 네트워크)로만 접속
+  #   NPM Proxy Host (시안 주소)     → Forward Hostname: kfubis-design / Forward Port: 80
+  #   NPM Proxy Host (관리자 주소)   → Forward Hostname: kfubis-design / Forward Port: 8081
+  # app-network(내부)로 PocketBase 와 연결 — /api 를 pocketbase:8090 으로 넘김
+  kfubis-design:
+    build:
+      context: ./admin
+      dockerfile: ../kfubis-design.Dockerfile
+    image: kfubis-design:latest
+    container_name: kfubis-design
+    restart: unless-stopped
+    volumes:
+      - ./시안:/var/www/kfubis-design:ro
+      - ./kfubis-design.conf:/etc/nginx/conf.d/default.conf:ro
+      # - ./htpasswd:/etc/nginx/.htpasswd-kfubis:ro
+    networks:
+      - web-network
+      - app-network
+
+networks:
+  web-network:
+    external: true
+  app-network:
+    driver: bridge

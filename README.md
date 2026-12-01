@@ -18,6 +18,39 @@ B2B·B2G(대기업·공공기관) 대응을 위한 한방유비스 대표홈페�
 
 각 시안 주소 끝에 `?lang=en`을 붙이면 영문으로 열립니다.
 
+## 서버에 올려 주소로 보기 (Docker + nginx)
+
+서버에서는 배포용 `docker-compose.prod.yml`을 씁니다(`docker-compose.yml`은 개발용 원본이라 그대로 둠).
+
+| 서비스 | 내용 | NPM에서 넘길 곳 |
+|---|---|---|
+| `kfubis-design` (nginx) | 시안: `시안` 폴더를 그대로 연결 | `kfubis-design` : `80` |
+| 〃 | 관리자 화면: `admin/`을 빌드해 이미지에 넣음 | `kfubis-design` : `8081` (관리자용 주소 따로) |
+| `pocketbase` | 관리자 CMS 서버. 두 주소 모두 `/api/`를 여기로 넘김 | 직접 열지 않음 |
+
+```
+~/Deploy/KFUBIS_Homepage/
+├─ docker-compose.yml                     ← 개발용 원본 (git pull 로 갱신)
+├─ docker-compose.prod.yml                ← 서버 배포용
+├─ kfubis-design.conf                     ← nginx 설정 (시안 80, 관리자 8081)
+├─ kfubis-design.Dockerfile(.dockerignore) ← 관리자 화면 빌드 + nginx 이미지
+├─ .env                                   ← 서버에만 (PocketBase 계정, COMPOSE_FILE)
+├─ 시안/  admin/  server/  제안서/
+```
+
+1. 서버 `.env`에 `COMPOSE_FILE=docker-compose.prod.yml`과 PocketBase 계정(`.env.example` 참고)을 적음 — 그러면 `-f` 없이 `docker compose ...`가 항상 배포용을 씀
+2. 저장소 폴더에서 `docker compose -f docker-compose.prod.yml up -d --build` (PocketBase + 시안 + 관리자 화면)
+3. Nginx Proxy Manager(NPM)에 Proxy Host 두 개: 시안 주소 → `kfubis-design:80`, 관리자 주소 → `kfubis-design:8081`
+
+- 바깥에 연 포트는 없습니다. nginx는 NPM과 외부 네트워크 `web-network`(먼저 만들어져 있어야 함)로, PocketBase와는 내부 네트워크 `app-network`로 연결됩니다.
+- PocketBase가 꺼져 있어도 nginx는 뜨고 `/api/`만 502가 됩니다.
+- 반영: 시안은 `git pull`만 하면 새로고침으로 반영. `admin/`이 바뀌면 `docker compose -f docker-compose.prod.yml up -d --build kfubis-design`, `server/`가 바뀌면 `docker compose -f docker-compose.prod.yml up -d --build pocketbase`, `.conf`만 바뀌면 `docker compose -f docker-compose.prod.yml restart kfubis-design`
+- 관리자 화면은 주소 맨 앞(`/`)에서 열려야 해서(로고 `/logo_a.png` 등) 시안과 포트를 나눴습니다.
+- 시안 짧은 주소 `/a` `/b` `/c` `/d` `/admin`(`/admin`은 시안의 관리자 화면 그림). `/a?lang=en`처럼 뒤에 붙이는 것도 그대로 동작
+- PocketBase 관리 화면(`/_/`, 메일 SMTP 설정 등)은 nginx로 열지 않음 — 필요하면 NPM에서 `kfubis-cms-pocketbase:8090`으로 따로 넘기고 Access List로 막아 둘 것
+- 개발용 `docker-compose.yml`(PocketBase 설정 등)이 바뀌면 `docker-compose.prod.yml`에도 같이 반영해야 합니다.
+- 검색엔진 노출 막기(noindex)가 기본으로 켜져 있고, 시안 비밀번호 보호는 `.conf`·compose의 주석을 풀면 켜집니다.
+
 ## 공통 원칙
 
 - B2B 요소: 3초 가치 제안, 숫자·발주처 신뢰 지표, 사례(과제·수행·결과), 발주처 유형별 안내, 필수 3칸 간편 문의
