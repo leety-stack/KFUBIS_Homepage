@@ -10,7 +10,9 @@ const BASE: FieldDef[] = [
   { name: "title", label: "제목 (관리용)", type: "text", required: true, full: true },
   { name: "start", label: "시작", type: "date" }, { name: "end", label: "끝", type: "date" },
 ];
-const IMGF: FieldDef[] = [{ name: "image", label: "이미지", type: "image" }];
+const IMGF: FieldDef[] = [{ name: "image", label: "이미지", type: "image" },
+  { name: "alt_ko", label: "이미지 속 글 (대체 텍스트) — 국문", type: "area", help: "이미지에 적힌 글을 빠짐없이 그대로 적으세요. 화면 읽기 프로그램이 이 글을 읽습니다. 보이게 켜려면 꼭 필요 (웹 접근성)" },
+  { name: "alt_en", label: "이미지 속 글 (대체 텍스트) — 영문", type: "area", help: "영문 글 제목이 있으면 필수" }];
 const TXTF: FieldDef[] = [
   { name: "head_ko", label: "글 제목 (국문)", type: "text" }, { name: "head_en", label: "글 제목 (영문)", type: "text" },
   { name: "body_ko", label: "글 내용 (국문)", type: "area" }, { name: "body_en", label: "글 내용 (영문)", type: "area" },

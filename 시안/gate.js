@@ -65,6 +65,7 @@
     if (document.getElementById('gtRem').checked) localStorage.setItem('kfubis_gate', 'skip');
     sessionStorage.setItem('kfubis_gate', 'seen');
     g.classList.add('out'); document.body.style.overflow = prevOverflow;
+    var m = document.getElementById('main'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); } // 닫으면 본문으로 초점
     setTimeout(function () { g.remove(); }, 1100);
   }
   g.querySelectorAll('a').forEach(function (a) {
@@ -75,6 +76,17 @@
     });
   });
   document.getElementById('gtSkip').onclick = close;
-  addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.contains(g)) close(); });
+  addEventListener('keydown', function (e) {
+    if (!document.body.contains(g) || g.classList.contains('out')) return;
+    if (e.key === 'Escape') { close(); return; }
+    // 접근성: 창이 열려 있는 동안 Tab 이 창 안에서만 돎 (뒤 페이지로 빠지지 않게)
+    if (e.key === 'Tab') {
+      var f = [].slice.call(g.querySelectorAll('a[href], button, input')).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === g)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
   g.setAttribute('tabindex', '-1'); setTimeout(function () { g.focus({ preventScroll: true }); }, 50); /* 카드에 바로 초점을 주면 마우스 올린 효과가 저절로 켜짐 → 창 전체에 초점 */
 })();

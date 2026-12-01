@@ -29,7 +29,7 @@ header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid 
 .gnb>li>a{display:block;padding:0 22px;line-height:80px;font-size:16px;font-weight:700;transition:color .2s}
 .gnb>li>a:hover{color:var(--red)}
 .gnb .sub{position:absolute;left:50%;top:100%;transform:translateX(-50%);min-width:170px;background:#fff;border:1px solid var(--line);border-top:2px solid var(--red);padding:10px 0;display:none}
-.gnb>li:hover .sub{display:block}
+.gnb>li:hover .sub,.gnb>li:focus-within .sub{display:block}
 .gnb .sub a{display:block;padding:7px 20px;font-size:14px;color:var(--sub)}.gnb .sub a:hover{color:var(--ink);background:var(--bg)}
 .hd .cta{background:var(--red);color:#fff;padding:12px 20px;font-weight:700;font-size:15px}
 .ham{display:none;margin-left:auto;background:none;border:1px solid var(--line);padding:8px 12px;font:inherit;font-weight:700}
@@ -92,12 +92,12 @@ section.s{padding:96px 0}
 .pj .tg span.k{border-color:var(--navy2);color:var(--navy2)}
 .pj h3{font-size:19px}
 .pj dl{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;font-size:13.5px;margin-top:12px;color:var(--sub)}
-.pj dt{color:#8b93a0}
+.pj dt{color:#5f6774}
 
 /* 발주처 */
 .cl{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .cl div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);height:96px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#4a5260;text-align:center;padding:0 12px}
-.cl div small{display:block;font-size:12px;font-weight:500;color:#8b93a0}
+.cl div small{display:block;font-size:12px;font-weight:500;color:#5f6774}
 
 /* 인증·면허 */
 .cert{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
@@ -111,7 +111,7 @@ section.s{padding:96px 0}
 .board h3 a{font-size:22px;font-weight:400}
 .board li a{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
 .board li a:hover span{color:var(--red)}
-.board time{font-size:13px;color:#8b93a0;flex:none}
+.board time{font-size:13px;color:#5f6774;flex:none}
 
 /* 바로가기 띠 */
 .band{background:var(--navy2);color:#fff}
@@ -142,6 +142,7 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
 }
 @media (max-width:600px){.wrap{padding:0 18px}.util .wrap{justify-content:space-between;gap:10px;font-size:12px}.util .hide-s{display:none}.biz{grid-template-columns:1fr}.cert{grid-template-columns:1fr 1fr}.panel{padding:30px 22px}}
 </style>
+<link rel="stylesheet" href="a11y.css">
 </head>
 <body data-reveal=".s-h,.biz article,.pj a,.cert div">
 
@@ -166,9 +167,10 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
 <nav class="mnav" id="mnav" onclick="this.classList.remove('open')"><a href="#" data-en="Company">회사소개</a><a href="#biz" data-en="Business">사업분야</a><a href="#pj" data-en="Projects">주요실적</a><a href="#" data-en="R&amp;D">연구개발</a><a href="#">ESG</a><a href="#news" data-en="Newsroom">홍보센터</a><a href="#" data-en="Careers">인재채용</a><a href="#" data-en="Project Inquiry">사업 문의</a></nav>
 
 <!-- 첫 화면: 대표 프로젝트 + 정보 패널 (버튼으로만 넘김) -->
+<main id="main">
 <section class="hero">
  <div class="ph">
-  <img class="on" src="img/hero_airport.jpg" alt=""><img src="img/p_lotte.jpg" alt=""><img src="img/p_tower2.jpg" alt="">
+  <img class="on" src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"><img src="img/p_lotte.jpg" alt="잠실 롯데월드타워 전경"><img src="img/p_tower2.jpg" alt="도심 초고층 복합시설">
   <div class="msg"><span class="eyebrow">FIRE PROTECTION ENGINEERING SINCE 1947</span>
    <h1 data-en="Fire safety for national<br>infrastructure and supertall towers">국가기간시설과 초고층의<br>화재 안전을 설계합니다</h1>
    <p data-en="Class 1 fire protection design &amp; supervision · Performance-based design · AI fire engineering">1급 소방시설 설계·감리업 · 성능위주설계 · AI 소방 엔지니어링</p></div>
@@ -194,10 +196,10 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
 <section class="s" id="biz"><div class="wrap">
  <div class="s-h"><div><span class="eyebrow">BUSINESS</span><h2 class="h2" data-en="Four divisions covering<br>the whole fire safety process">설계부터 감리, 연구까지<br>네 개 본부가 함께합니다</h2></div><a class="more" href="#" data-en="Business overview →">사업분야 자세히 →</a></div>
  <div class="biz">
-  <article><span class="no">01</span><h3 data-en="Design">설계사업본부</h3><p data-en="Integrated fire strategy and system design under Korean codes and NFPA.">종합 방재계획과 소방시설 설계, 국내 법규와 NFPA 등 해외 기준 적용.</p><div class="im"><img src="img/p_tower1.jpg" alt=""></div><ul><li data-en="Fire strategy">종합 방재계획</li><li data-en="Plant &amp; hi-tech">플랜트·하이테크</li><li data-en="Dalian · Hanoi offices">대련·하노이 지사</li></ul></article>
-  <article><span class="no">02</span><h3 data-en="Supervision">감리사업본부</h3><p data-en="Fire, electrical, telecom and mechanical supervision.">소방·전기·통신·기계 공사감리, 초고층·국가기간시설 경험.</p><div class="im"><img src="img/p_tower4.jpg" alt=""></div><ul><li data-en="Fire supervision">소방 공사감리</li><li data-en="Electrical &amp; telecom">전기·정보통신 감리</li><li data-en="Mechanical">기계설비 감리</li></ul></article>
-  <article><span class="no">03</span><h3 data-en="Fire Research">방재연구소</h3><p data-en="Performance-based design and evacuation safety where codes fall short.">법규만으로 판단하기 어려운 건물의 성능위주설계와 피난 안전성 검토.</p><div class="im"><img src="img/p_tower3.jpg" alt=""></div><ul><li data-en="Performance-based design">성능위주설계</li><li data-en="Pre-disaster impact review">사전재난영향성검토</li><li data-en="Smoke TAB · Hot Smoke Test">제연 TAB · Hot Smoke Test</li></ul></article>
-  <article><span class="no">04</span><h3>R&amp;D Center</h3><p data-en="AI design review (ATC+) and the Fire Safety Big Data Center.">AI 설계 검토 솔루션(ATC+), 과기정통부 지정 소방안전 빅데이터센터.</p><div class="im"><img src="img/p_data.jpg" alt=""></div><ul><li data-en="AI fire engineering">AI 소방 엔지니어링</li><li data-en="National R&amp;D">국가 연구과제 수행</li><li data-en="Robots &amp; drones">소방 로봇·드론 실증</li></ul></article>
+  <article><span class="no">01</span><h3 data-en="Design">설계사업본부</h3><p data-en="Integrated fire strategy and system design under Korean codes and NFPA.">종합 방재계획과 소방시설 설계, 국내 법규와 NFPA 등 해외 기준 적용.</p><div class="im"><img src="img/p_tower1.jpg" alt="초고층 업무·주거 건축물"></div><ul><li data-en="Fire strategy">종합 방재계획</li><li data-en="Plant &amp; hi-tech">플랜트·하이테크</li><li data-en="Dalian · Hanoi offices">대련·하노이 지사</li></ul></article>
+  <article><span class="no">02</span><h3 data-en="Supervision">감리사업본부</h3><p data-en="Fire, electrical, telecom and mechanical supervision.">소방·전기·통신·기계 공사감리, 초고층·국가기간시설 경험.</p><div class="im"><img src="img/p_tower4.jpg" alt="도심 초고층 빌딩 외관"></div><ul><li data-en="Fire supervision">소방 공사감리</li><li data-en="Electrical &amp; telecom">전기·정보통신 감리</li><li data-en="Mechanical">기계설비 감리</li></ul></article>
+  <article><span class="no">03</span><h3 data-en="Fire Research">방재연구소</h3><p data-en="Performance-based design and evacuation safety where codes fall short.">법규만으로 판단하기 어려운 건물의 성능위주설계와 피난 안전성 검토.</p><div class="im"><img src="img/p_tower3.jpg" alt="초고층 주거·복합 단지"></div><ul><li data-en="Performance-based design">성능위주설계</li><li data-en="Pre-disaster impact review">사전재난영향성검토</li><li data-en="Smoke TAB · Hot Smoke Test">제연 TAB · Hot Smoke Test</li></ul></article>
+  <article><span class="no">04</span><h3>R&amp;D Center</h3><p data-en="AI design review (ATC+) and the Fire Safety Big Data Center.">AI 설계 검토 솔루션(ATC+), 과기정통부 지정 소방안전 빅데이터센터.</p><div class="im"><img src="img/p_data.jpg" alt="데이터와 AI 기술을 나타낸 이미지"></div><ul><li data-en="AI fire engineering">AI 소방 엔지니어링</li><li data-en="National R&amp;D">국가 연구과제 수행</li><li data-en="Robots &amp; drones">소방 로봇·드론 실증</li></ul></article>
  </div>
 </div></section>
 
@@ -205,9 +207,9 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
 <section class="s bg" id="pj"><div class="wrap">
  <div class="s-h"><div><span class="eyebrow">PROJECTS</span><h2 class="h2" data-en="Proven on Korea's<br>landmark projects">국가 대표 시설에서<br>검증된 실적</h2><p data-en="Certificates of performance for bids are issued on request.">입찰·등록에 필요한 실적증명서는 요청하시면 확인 후 발급해 드립니다.</p></div><a class="more" href="#" data-en="All projects →">전체 실적 →</a></div>
  <div class="pj">
-  <a href="#"><div class="im"><img src="img/hero_airport.jpg" alt=""></div><div class="bd"><div class="tg"><span class="k" data-en="Public">공공·국가기간</span><span data-en="Design">설계</span></div><h3 data-en="Incheon International Airport T2">인천국제공항 제2여객터미널</h3><dl><dt data-en="Scope">범위</dt><dd data-en="Fire protection design, Phase 4 expansion">소방설계 · 4단계 확장</dd><dt data-en="Client">발주처</dt><dd data-en="Incheon International Airport Corp.">인천국제공항공사</dd></dl></div></a>
-  <a href="#"><div class="im"><img src="img/p_lotte.jpg" alt=""></div><div class="bd"><div class="tg"><span class="k" data-en="Supertall">초고층·복합</span><span data-en="Design · Supervision">설계 · 감리</span></div><h3 data-en="Lotte World Tower">잠실 롯데월드타워</h3><dl><dt data-en="Scale">규모</dt><dd>B6F~123F · 805,872㎡ · 555m</dd><dt data-en="Location">위치</dt><dd data-en="Songpa-gu, Seoul">서울 송파구</dd></dl></div></a>
-  <a href="#"><div class="im"><img src="img/p_night.jpg" alt=""></div><div class="bd"><div class="tg"><span class="k" data-en="Industrial">산업·플랜트</span><span data-en="Supervision">감리</span></div><h3 data-en="Samsung Electronics Pyeongtaek P2">삼성전자 평택 P2</h3><dl><dt data-en="Scale">규모</dt><dd>B1F~8F · 592,077㎡</dd><dt data-en="Location">위치</dt><dd data-en="Pyeongtaek, Gyeonggi">경기 평택시</dd></dl></div></a>
+  <a href="#"><div class="im"><img src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"></div><div class="bd"><div class="tg"><span class="k" data-en="Public">공공·국가기간</span><span data-en="Design">설계</span></div><h3 data-en="Incheon International Airport T2">인천국제공항 제2여객터미널</h3><dl><dt data-en="Scope">범위</dt><dd data-en="Fire protection design, Phase 4 expansion">소방설계 · 4단계 확장</dd><dt data-en="Client">발주처</dt><dd data-en="Incheon International Airport Corp.">인천국제공항공사</dd></dl></div></a>
+  <a href="#"><div class="im"><img src="img/p_lotte.jpg" alt="잠실 롯데월드타워 전경"></div><div class="bd"><div class="tg"><span class="k" data-en="Supertall">초고층·복합</span><span data-en="Design · Supervision">설계 · 감리</span></div><h3 data-en="Lotte World Tower">잠실 롯데월드타워</h3><dl><dt data-en="Scale">규모</dt><dd>B6F~123F · 805,872㎡ · 555m</dd><dt data-en="Location">위치</dt><dd data-en="Songpa-gu, Seoul">서울 송파구</dd></dl></div></a>
+  <a href="#"><div class="im"><img src="img/p_night.jpg" alt="야간의 대형 업무·산업시설"></div><div class="bd"><div class="tg"><span class="k" data-en="Industrial">산업·플랜트</span><span data-en="Supervision">감리</span></div><h3 data-en="Samsung Electronics Pyeongtaek P2">삼성전자 평택 P2</h3><dl><dt data-en="Scale">규모</dt><dd>B1F~8F · 592,077㎡</dd><dt data-en="Location">위치</dt><dd data-en="Pyeongtaek, Gyeonggi">경기 평택시</dd></dl></div></a>
  </div>
 </div></section>
 
@@ -261,6 +263,8 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
  <a href="#"><b data-en="Company profile">회사소개서</b><span data-en="PDF download">PDF 내려받기</span><i>↓</i></a>
 </div></section>
 
+</main>
+
 <footer><div class="wrap in">
  <div><img src="img/logo_w.png" alt="한방유비스(주)"><p data-en="Hanbang UBIS Co., Ltd. · 9F Seoul Forest IT Valley, 77 Seongsuil-ro, Seongdong-gu, Seoul<br>TEL +82-2-2023-5000 · FAX +82-2-2023-5007 · Business Reg. 220-81-15635">한방유비스(주) · 서울특별시 성동구 성수일로 77 서울숲IT밸리 9층 · 대표이사 최두찬, 김상일<br>TEL 02-2023-5000 · FAX 02-2023-5007 · 사업자등록번호 220-81-15635</p>
   <div class="lk"><a href="#" data-en="Privacy Policy">개인정보처리방침</a><a href="#" data-en="Terms">이용약관</a><a href="#" data-en="No email collection">이메일무단수집거부</a></div></div>
@@ -291,6 +295,7 @@ function setLang(l) {
 }
 setLang(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ko');
 </script>
+<script src="a11y.js"></script>
 <script src="motion.js"></script>
 <script src="gate.js"></script>
 </body>

@@ -6,7 +6,7 @@
 <title>한방유비스 — 시안 B (프로젝트 중심형)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--ink:#111;--sub:#777;--line:#e2e2e2;--red:#bc1616}
+:root{--ink:#111;--sub:#5f5f5f;--line:#e2e2e2;--red:#bc1616}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);line-height:1.6;word-break:keep-all;background:#fff}
 a{color:inherit;text-decoration:none}
@@ -67,7 +67,7 @@ nav a:hover,nav a.on{border-color:var(--ink)}
 .contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
 .contact h2{font-size:clamp(28px,3.4vw,46px);font-weight:500;line-height:1.35}
 .contact dl{display:grid;grid-template-columns:90px 1fr;gap:10px 20px;font-size:15px;color:#bbb}
-.contact dt{color:#777}
+.contact dt{color:#a3a3a3}
 .contact a.mail{display:inline-block;margin-top:24px;border-bottom:1px solid #fff;padding-bottom:3px}
 footer{padding:28px 0;font-size:13px;color:var(--sub)}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
@@ -110,7 +110,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .clients{margin-top:60px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;display:flex;gap:30px;align-items:center}
 .clients .lb{flex:none;font-size:14px;color:var(--sub)}
 .clients .marquee{flex:1}
-.clients .marquee span{font-size:18px;font-weight:600;color:#9a9a9a;margin-right:64px}
+.clients .marquee span{font-size:18px;font-weight:600;color:#5f5f5f;margin-right:64px}
 .who{display:grid;grid-template-columns:1fr 2fr;gap:40px;margin:110px 0 0}
 .who .lb{font-size:14px;color:var(--sub)}
 .who ul{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
@@ -127,7 +127,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .idx li.open>b::after{content:" \2212"}
 .contact form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 18px;margin-top:40px;grid-column:1/-1}
 .contact input,.contact textarea{background:none;border:0;border-bottom:1px solid #555;color:#fff;font:inherit;font-size:16px;padding:14px 0}
-.contact input::placeholder,.contact textarea::placeholder{color:#888}
+.contact input::placeholder,.contact textarea::placeholder{color:#9a9a9a}
 .contact textarea{grid-column:1/-1;min-height:60px;resize:vertical}
 .contact .ag{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:16px;flex-wrap:wrap;font-size:14px;color:#bbb}
 .contact .ag input{width:auto}
@@ -155,6 +155,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .fam button{background:transparent;color:var(--ink, #111);border:1px solid #cfd3d9;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .fam button:hover{background:#111;color:#fff}
 </style>
+<link rel="stylesheet" href="a11y.css">
 </head>
 <body data-reveal=".lbl,.gal figure,.exp>div,.rd>div">
 <header>
@@ -166,12 +167,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
  <div class="mnav"><a href="#pj" data-en="Projects">프로젝트</a><a href="#exp" data-en="Expertise">전문분야</a><a href="#rd" data-en="Research">연구개발</a><a href="#" data-en="Company">회사</a><a href="#">ESG</a><a href="#" data-en="News">소식</a><a href="#ct" data-en="Contact">문의</a></div>
 </header>
 
+<main id="main">
 <section class="hero"><div class="wrap">
  <div class="lead">
   <h1 data-intro data-en="Fire protection design &amp; supervision<br><span>for airports, supertall towers and plants. Since 1947.</span>">공항·초고층·플랜트의<br>소방설계와 감리 <span>— 1947년부터</span></h1>
   <div class="a" data-intro><a class="p" href="#ct" data-en="Request a consultation">사업 문의</a><a href="#pj" data-en="View projects">실적 보기</a></div>
  </div>
- <div class="ph"><img src="img/hero_airport.jpg" alt=""></div>
+ <div class="ph"><img src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"></div>
  <div class="cap"><div><b data-en="Airport Passenger Terminal">공항 여객터미널</b><span data-en="Fire protection design · Supervision">소방설계 · 공사감리</span></div><div><span data-en="Public / National infrastructure">공공 · 국가기간시설</span></div><div style="text-align:right"><span>01 / 12</span></div></div>
 </div></section>
 
@@ -198,9 +200,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
  <div class="lbl"><h2 data-en="Projects &mdash; click a row for the case">프로젝트 <span style="font-size:14px;color:var(--sub);font-weight:400">— 줄을 누르면 사례가 펼쳐집니다</span></h2>
   <div class="f"><button class="on" data-f="all" data-en="All">전체</button><button data-f="pub" data-en="Public">공공</button><button data-f="tall" data-en="High-rise">초고층</button><button data-f="ind" data-en="Industrial">산업</button></div></div>
  <ul class="idx">
-  <li data-c="pub" data-img="img/hero_airport.jpg"><span>2018</span><b data-en="Incheon Int'l Airport Terminal 2 Expansion (Phase 4)">인천국제공항 제2여객터미널 확장(4단계)</b><span class="c3" data-en="Fire protection design">소방설계</span><span class="c4" data-en="Incheon Airport Corp.">인천국제공항공사</span><em data-en="Public">공공</em><div class="dt"><img src="img/hero_airport.jpg" alt=""><p><small data-en="Task">과제</small><span data-en="Fire protection for the airport expansion">국가 관문 공항 확장 구간의 소방시설</span></p><p><small data-en="Work">수행</small><span data-en="Phase 4 Terminal 2 expansion design">제2여객터미널 확장(4단계) 소방설계</span></p><p><small data-en="Result">결과</small><span data-en="Continuous involvement since Phase 1 (1993)">1993년 1단계 설계부터 이어진 연속 참여</span></p></div></li>
-  <li data-c="tall" data-img="img/p_tower3.jpg"><span>2015</span><b data-en="Hyundai Motor GBC">현대자동차 신사옥(GBC)</b><span class="c3" data-en="Fire protection design">소방설계</span><span class="c4" data-en="Hyundai Motor">현대자동차</span><em data-en="High-rise">초고층</em><div class="dt"><img src="img/p_tower3.jpg" alt=""><p><small data-en="Task">과제</small><span data-en="Fire and evacuation safety for a supertall HQ">초고층 신사옥의 화재·피난 안전</span></p><p><small data-en="Work">수행</small><span data-en="Fire protection design (2015)">소방설계 (2015)</span></p><p><small data-en="Result">결과</small><span data-en="To be filled with client data">성과 내용은 자료 받아 작성</span></p></div></li>
-  <li data-c="tall" data-img="img/p_lotte.jpg"><span>2010</span><b data-en="Lotte World Tower">잠실 롯데월드타워</b><span class="c3" data-en="Design · Supervision">고층부 설계 · 감리</span><span class="c4" data-en="Lotte">롯데</span><em data-en="High-rise">초고층</em><div class="dt"><img src="img/p_lotte.jpg" alt=""><p><small data-en="Task">과제</small><span data-en="Fire safety for a 123-storey tower">123층 초고층 건축물의 화재·피난 안전</span></p><p><small data-en="Work">수행</small><span data-en="Podium supervision, tower design, supertall supervision">저층부 감리 → 고층부 설계 → 초고층 감리</span></p><p><small data-en="Result">결과</small><span data-en="Continuous involvement from design to supervision">설계부터 감리까지 연속 수행</span></p></div></li>
+  <li data-c="pub" data-img="img/hero_airport.jpg"><span>2018</span><b data-en="Incheon Int'l Airport Terminal 2 Expansion (Phase 4)">인천국제공항 제2여객터미널 확장(4단계)</b><span class="c3" data-en="Fire protection design">소방설계</span><span class="c4" data-en="Incheon Airport Corp.">인천국제공항공사</span><em data-en="Public">공공</em><div class="dt"><img src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"><p><small data-en="Task">과제</small><span data-en="Fire protection for the airport expansion">국가 관문 공항 확장 구간의 소방시설</span></p><p><small data-en="Work">수행</small><span data-en="Phase 4 Terminal 2 expansion design">제2여객터미널 확장(4단계) 소방설계</span></p><p><small data-en="Result">결과</small><span data-en="Continuous involvement since Phase 1 (1993)">1993년 1단계 설계부터 이어진 연속 참여</span></p></div></li>
+  <li data-c="tall" data-img="img/p_tower3.jpg"><span>2015</span><b data-en="Hyundai Motor GBC">현대자동차 신사옥(GBC)</b><span class="c3" data-en="Fire protection design">소방설계</span><span class="c4" data-en="Hyundai Motor">현대자동차</span><em data-en="High-rise">초고층</em><div class="dt"><img src="img/p_tower3.jpg" alt="초고층 주거·복합 단지"><p><small data-en="Task">과제</small><span data-en="Fire and evacuation safety for a supertall HQ">초고층 신사옥의 화재·피난 안전</span></p><p><small data-en="Work">수행</small><span data-en="Fire protection design (2015)">소방설계 (2015)</span></p><p><small data-en="Result">결과</small><span data-en="To be filled with client data">성과 내용은 자료 받아 작성</span></p></div></li>
+  <li data-c="tall" data-img="img/p_lotte.jpg"><span>2010</span><b data-en="Lotte World Tower">잠실 롯데월드타워</b><span class="c3" data-en="Design · Supervision">고층부 설계 · 감리</span><span class="c4" data-en="Lotte">롯데</span><em data-en="High-rise">초고층</em><div class="dt"><img src="img/p_lotte.jpg" alt="잠실 롯데월드타워 전경"><p><small data-en="Task">과제</small><span data-en="Fire safety for a 123-storey tower">123층 초고층 건축물의 화재·피난 안전</span></p><p><small data-en="Work">수행</small><span data-en="Podium supervision, tower design, supertall supervision">저층부 감리 → 고층부 설계 → 초고층 감리</span></p><p><small data-en="Result">결과</small><span data-en="Continuous involvement from design to supervision">설계부터 감리까지 연속 수행</span></p></div></li>
   <li data-c="ind" data-img="img/p_night.jpg"><span>2007</span><b data-en="Hyundai Steel Dangjin Works Phase 1">현대제철 당진공장 1기</b><span class="c3" data-en="Fire protection design">소방설계</span><span class="c4" data-en="Hyundai Steel">현대제철</span><em data-en="Industrial">산업</em></li>
   <li data-c="pub" data-img="img/hero_complex.jpg"><span>2004</span><b data-en="Incheon Int'l Airport Phase 1·2">인천국제공항 1·2단계</b><span class="c3" data-en="Supervision">소방공사 감리</span><span class="c4" data-en="Incheon Airport Corp.">인천국제공항공사</span><em data-en="Public">공공</em></li>
   <li data-c="pub" data-img="img/p_tower1.jpg"><span>1970</span><b data-en="Government Complex">정부종합청사</b><span class="c3" data-en="Korea's first sprinkler system">국내 첫 스프링클러 설비 시공</span><span class="c4" data-en="Government">정부</span><em data-en="Public">공공</em></li>
@@ -209,8 +211,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <img class="thumb" id="thumb" alt="">
 
 <section class="wrap gal">
- <figure><img src="img/hero_coast.jpg" alt=""><figcaption><b data-en="High-rise mixed-use">초고층 복합시설</b><span data-en="Performance-based design">성능위주설계</span></figcaption></figure>
- <figure><img src="img/p_tower4.jpg" alt=""><figcaption><b data-en="Office tower">업무시설</b><span data-en="Supervision">소방감리</span></figcaption></figure>
+ <figure><img src="img/hero_coast.jpg" alt="해안가 초고층 복합시설 전경"><figcaption><b data-en="High-rise mixed-use">초고층 복합시설</b><span data-en="Performance-based design">성능위주설계</span></figcaption></figure>
+ <figure><img src="img/p_tower4.jpg" alt="도심 초고층 빌딩 외관"><figcaption><b data-en="Office tower">업무시설</b><span data-en="Supervision">소방감리</span></figcaption></figure>
 </section>
 
 <section class="wrap" id="exp">
@@ -244,6 +246,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
  </form>
 </div></section>
 <div class="mcta"><a href="tel:0220235000" data-en="Call">전화 문의</a><a class="p" href="#ct" data-en="Inquiry">사업 문의</a></div>
+</main>
+
 <footer><div class="wrap"><span data-en="Hanbang UBIS Co., Ltd. · Business Reg. 220-81-15635">한방유비스(주) · 사업자등록번호 220-81-15635</span><span style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><form class="fam" onsubmit="event.preventDefault();var v=this.s.value;if(v)window.open(v,'_blank','noopener')"><select name="s" aria-label="Family Site"><option value="">Family Site</option><option value="https://hanbang1947.co.kr">한방</option><option value="#kubis">k-UBIS (케이유비스)</option><option value="#ai">AI 계열사(가칭)</option><option value="#gw">그룹웨어 (직원용)</option></select><button type="submit">이동</button></form><span>© KFUBIS</span></span></div></footer>
 
 <script>
@@ -262,6 +266,7 @@ function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[
  document.querySelectorAll('[data-ph-en]').forEach(function(e){if(e.dataset.phKo===undefined)e.dataset.phKo=e.placeholder;e.placeholder=l==='en'?e.dataset.phEn:e.dataset.phKo;});}
 setLang(new URLSearchParams(location.search).get('lang')==='en'?'en':'ko');
 </script>
+<script src="a11y.js"></script>
 <script src="motion.js"></script>
 <script src="gate.js"></script>
 </body>

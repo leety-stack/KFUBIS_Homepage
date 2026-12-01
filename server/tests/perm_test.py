@@ -1,7 +1,7 @@
 """서버 권한 규칙 점검 — 개발 서버(127.0.0.1:8095)에 실제로 요청해 본다.
 사용: py -3.10 server/tests/perm_test.py   (개발용 초기 계정 기준)
 """
-import json, os, sys, urllib.request, urllib.error, datetime
+import json, os, sys, pathlib, urllib.request, urllib.error, datetime
 
 B = os.environ.get("PB", "http://127.0.0.1:8095")
 ADMIN = (os.environ.get("CMS_ADMIN_EMAIL", "admin@kfubis.local"), os.environ.get("CMS_ADMIN_PASSWORD", "kfubis-dev-1234"))
@@ -270,7 +270,9 @@ r = requests.post(f"{B}/api/collections/inquiries/records", json={**base, "messa
 req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"spam": {"deny_words": "", "deny_ips": "127.0.0.*", "per_hour": 0}}, token=top)
 r = requests.post(f"{B}/api/collections/inquiries/records", json=base); check(f"차단 IP 막힘 ({r.status_code})", r.status_code == 400)
 req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"spam": {"deny_words": "", "deny_ips": "", "per_hour": 1}}, token=top)
-r = requests.post(f"{B}/api/collections/inquiries/records", json=base); check(f"시간당 접수 한도 넘으면 막힘 ({r.status_code})", r.status_code == 400)
+r0 = requests.post(f"{B}/api/collections/inquiries/records", json=base)  # 한도 1건: 첫 건은 받고
+if r0.status_code == 200: req("DELETE", f"/api/collections/inquiries/records/{r0.json()['id']}", token=top)
+r = requests.post(f"{B}/api/collections/inquiries/records", json=base); check(f"시간당 접수 한도 넘으면 막힘 ({r0.status_code}→{r.status_code})", r.status_code == 400)
 req("PATCH", f"/api/collections/site_settings/records/{_st['id']}", {"spam": {"deny_words": "", "deny_ips": "", "per_hour": 0}}, token=top)
 s, d = req("POST", "/api/collections/inquiries/records", base, token=None); check(f"정상 문의는 접수 ({s})", s == 200)
 if d.get("id"): req("DELETE", f"/api/collections/inquiries/records/{d['id']}", token=top)
@@ -298,6 +300,34 @@ for _ in range(3): requests.post(f"{B}/api/site/view", json={"coll": "news", "id
 check(f"소식 조회수·행사 날짜 ({req('GET', f'/api/collections/news/records/{nw.get(chr(105)+chr(100))}', token=top)[1].get('views')})", req("GET", f"/api/collections/news/records/{nw.get('id')}", token=top)[1].get("views") == 3)
 req("DELETE", f"/api/collections/news/records/{nw.get('id')}", token=top)
 req("DELETE", f"/api/collections/users/records/{promo2_id}", token=top)
+
+# ── 웹 접근성: 사진 설명(대체 텍스트) 없으면 게시·노출 막힘 ──
+_img = open(next(pathlib.Path(__file__).resolve().parents[2].joinpath("server", "pb_seed").glob("*.jpg")), "rb").read()
+def up(coll, data, files, rid=None, token=None):
+    url = f"{B}/api/collections/{coll}/records" + (f"/{rid}" if rid else "")
+    r = (requests.patch if rid else requests.post)(url, headers={"Authorization": token or top}, data=data, files=files)
+    return r.status_code, (r.json() if r.content else {})
+s, w1 = up("works", {"name_ko": "접근성 시험 실적", "status": "임시저장"}, {"image": ("a.jpg", _img, "image/jpeg")})
+check(f"사진 있는 실적 임시저장은 설명 없어도 됨 ({s})", s == 200)
+s, _ = up("works", {"status": "게시"}, None, w1.get("id")); check(f"사진 설명 없으면 게시 막힘 ({s})", s == 400 and "대체 텍스트" in json.dumps(_, ensure_ascii=False))
+s, _ = up("works", {"status": "게시", "image_alt": "시험 건물 전경", "name_en": "Test project"}, None, w1.get("id")); check(f"영문 제목 있으면 영문 설명도 필요 ({s})", s == 400)
+s, _ = up("works", {"status": "게시", "image_alt": "시험 건물 전경", "name_en": "Test project", "image_alt_en": "Test building"}, None, w1.get("id")); check(f"설명 넣으면 게시 ({s})", s == 200)
+req("DELETE", f"/api/collections/works/records/{w1.get('id')}", token=top)
+s, _ = up("works", {"name_ko": "사진 없는 실적", "status": "게시"}, None); check(f"사진 없는 글은 설명 없이 게시 ({s})", s == 200)
+if _.get("id"): req("DELETE", f"/api/collections/works/records/{_['id']}", token=top)
+s, bn = up("banners", {"title_ko": "접근성 배너", "visible": "true"}, {"image": ("b.jpg", _img, "image/jpeg")}); check(f"배너 사진 설명 없으면 노출 막힘 ({s})", s == 400)
+s, bn = up("banners", {"title_ko": "접근성 배너", "visible": "true", "alt_ko": "시험 배너 사진"}, {"image": ("b.jpg", _img, "image/jpeg")}); check(f"배너 설명 넣으면 노출 ({s})", s == 200)
+if bn.get("id"): req("DELETE", f"/api/collections/banners/records/{bn['id']}", token=top)
+s, nw2 = up("news", {"cat": "새소식", "title_ko": "사진 모음 시험", "status": "게시", "publish_at": "2026-01-01 00:00:00.000Z"}, [("photos", ("p1.jpg", _img, "image/jpeg")), ("photos", ("p2.jpg", _img, "image/jpeg"))]); check(f"사진 모음 설명 없으면 게시 막힘 ({s})", s == 400)
+pg_ = req("GET", "/api/collections/pages/records", token=top)[1]["items"][0]
+bl = [dict(b) for b in (pg_.get("live") or [])]
+withimg = [i for i, b in enumerate(bl) if b.get("img")]
+check(f"처음 넣은 페이지 사진에 설명 채워짐 ({len(withimg)}개)", withimg and all((bl[i].get("alt") or {}).get("ko") for i in withimg))
+if withimg:
+    nb2 = [dict(b) for b in bl]; nb2[withimg[0]] = {**nb2[withimg[0]], "alt": {"ko": "", "en": ""}}
+    s, _ = req("PATCH", f"/api/collections/pages/records/{pg_['id']}", {"draft": nb2}, token=top); check(f"페이지 임시저장은 설명 없어도 됨 ({s})", s == 200)
+    s, _ = req("PATCH", f"/api/collections/pages/records/{pg_['id']}", {"draft": nb2, "live": nb2}, token=top); check(f"페이지 게시는 블록 사진 설명 필요 ({s})", s == 400)
+    req("PATCH", f"/api/collections/pages/records/{pg_['id']}", {"draft": pg_["draft"]}, token=top)
 
 # 정리
 req("PATCH", f"/api/collections/site_settings/records/{_st0['id']}", {"spam": _spam0}, token=top)

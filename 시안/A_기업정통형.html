@@ -27,7 +27,7 @@ header.solid .logo .w,header:hover .logo .w{display:block}
 .gnb>li>a{display:block;line-height:90px;font-size:17px;font-weight:600}
 .gnb>li>a:hover{color:var(--red)}
 .mega{position:absolute;left:0;right:0;top:90px;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink);display:none}
-header:hover .mega{display:block}
+header:hover .mega,header:focus-within .mega{display:block}
 .mega .in{display:flex;justify-content:center;padding:22px 0 30px;margin-left:190px}
 .mega ul{width:120px;text-align:center;font-size:14.5px;color:#555}
 .mega li{padding:5px 0}.mega a:hover{color:var(--red);text-decoration:underline}
@@ -45,7 +45,7 @@ header:hover .mega{display:block}
 .slide img{width:100%;height:100%;object-fit:cover}
 .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 70%)}
 .vtxt{position:absolute;z-index:2;left:0;right:0;top:50%;transform:translateY(-40%);color:#fff}
-.vtxt h2{font-size:clamp(32px,4.6vw,62px);font-weight:700;line-height:1.25}
+.vtxt h1,.vtxt h2{font-size:clamp(32px,4.6vw,62px);font-weight:700;line-height:1.25}
 .vtxt p{font-size:clamp(15px,1.4vw,19px);margin-top:18px;opacity:.9}
 .vbar{position:absolute;z-index:2;left:0;right:0;bottom:50px;color:#fff}
 .vbar .wrap{display:flex;align-items:center;gap:22px;font-size:14px}
@@ -99,7 +99,7 @@ header:hover .mega{display:block}
 .bt{display:grid;grid-template-columns:1.4fr 1fr;gap:60px}
 .news li{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:18px 0;font-size:16px}
 .news li:first-child{border-top:2px solid var(--ink)}
-.news li span{color:#999;font-size:14px;flex:none}
+.news li span{color:#5f5f5f;font-size:14px;flex:none}
 .news a:hover{text-decoration:underline}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
 .quick a{background:#fff;padding:28px 24px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
@@ -144,7 +144,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 .vtxt{top:44%}
 .vtxt .big{display:block;font-size:clamp(44px,8.2vw,128px);font-weight:800;line-height:.95;letter-spacing:-.035em;text-transform:uppercase;margin-bottom:26px}
 .vtxt .big em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85)}
-.vtxt h2{font-size:clamp(22px,2.4vw,34px)!important;font-weight:600!important}
+.vtxt h1,.vtxt h2{font-size:clamp(22px,2.4vw,34px)!important;font-weight:600!important}
 .vbar{bottom:132px!important}
 .vcat{position:absolute;z-index:2;left:0;right:0;bottom:0;border-top:1px solid rgba(255,255,255,.3);background:rgba(10,20,35,.35);backdrop-filter:blur(6px);color:#fff}
 .vcat ul{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -157,6 +157,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 .vcat a:hover b::after{transform:translateX(6px)}
 .head{position:relative}
 .head .bgw{position:absolute;left:-6px;top:-62px;font-size:clamp(60px,9vw,140px);font-weight:800;color:#f0f2f5;letter-spacing:-.04em;line-height:1;z-index:-1;white-space:nowrap;pointer-events:none;text-transform:uppercase}
+.bgw::before{content:attr(data-t)} /* 꾸밈 글자 — 글이 아니라 그림처럼 (접근성 검사·화면 읽기에서 제외) */
 .sec{position:relative;z-index:0;overflow:hidden}
 .bottom .head .bgw{color:#e6e9ee}
 .about .txt{position:relative;overflow:hidden}
@@ -174,7 +175,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 .clients{border-bottom:1px solid var(--line);padding:26px 0;display:flex;align-items:center;gap:30px}
 .clients .lb{flex:none;font-size:14px;color:var(--sub);padding-left:30px;max-width:150px}
 .clients .marquee{flex:1}
-.clients .marquee span{font-size:19px;font-weight:700;color:#9aa0a8;margin-right:70px;letter-spacing:-.02em}
+.clients .marquee span{font-size:19px;font-weight:700;color:#5f6670;margin-right:70px;letter-spacing:-.02em}
 .target{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink)}
 .target div{padding:30px 26px 34px 0;border-right:1px solid var(--line)}
 .target div+div{padding-left:26px}.target div:last-child{border-right:0}
@@ -189,7 +190,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 .case .k{font-size:13px;color:var(--red);margin-top:18px;font-weight:600}
 .case h4{font-size:20px;margin:4px 0 14px}
 .case dl{display:grid;grid-template-columns:44px 1fr;gap:6px 10px;font-size:14.5px;border-top:1px solid var(--line);padding-top:14px}
-.case dt{color:#999}
+.case dt{color:#5f5f5f}
 .inq{background:var(--navy);color:#fff}
 .inq .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:60px;align-items:start}
 .inq p{opacity:.8;margin-top:14px}
@@ -225,6 +226,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 .fam button{background:transparent;color:#ddd;border:1px solid #4a4f59;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
 .fam button:hover{background:#fff;color:#111}
 </style>
+<link rel="stylesheet" href="a11y.css">
 </head>
 <body data-reveal=".head,.biz a,.case>a">
 <header id="hd">
@@ -252,13 +254,14 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
  </div></div>
 </header>
 
+<main id="main">
 <section class="visual">
- <div class="slide on" data-cap="초고층 복합시설" data-cap-en="High-rise mixed-use complex"><img src="img/hero_coast.jpg" alt=""></div>
- <div class="slide" data-cap="공항 여객터미널" data-cap-en="Airport passenger terminal"><img src="img/hero_airport.jpg" alt=""></div>
- <div class="slide" data-cap="대형 복합시설" data-cap-en="Large mixed-use facility"><img src="img/hero_complex.jpg" alt=""></div>
+ <div class="slide on" data-cap="초고층 복합시설" data-cap-en="High-rise mixed-use complex"><img src="img/hero_coast.jpg" alt="해안가 초고층 복합시설 전경"></div>
+ <div class="slide" data-cap="공항 여객터미널" data-cap-en="Airport passenger terminal"><img src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"></div>
+ <div class="slide" data-cap="대형 복합시설" data-cap-en="Large mixed-use facility"><img src="img/hero_complex.jpg" alt="대형 복합시설 조감도"></div>
  <div class="vtxt"><div class="wrap">
   <span class="big" data-intro>Fire Protection<br><em>Since 1947</em></span>
-  <h2 data-intro data-en="Fire protection design &amp; supervision<br>for airports, supertall towers and plants">공항·초고층·플랜트의<br>소방설계와 감리</h2>
+  <h1 data-intro data-en="Fire protection design &amp; supervision<br>for airports, supertall towers and plants">공항·초고층·플랜트의<br>소방설계와 감리</h1>
   <div class="facts" data-intro><span data-en="Founded 1947">1947년 설립</span><span data-en="Class 1 design &amp; supervision license">1급 소방시설 설계·감리업</span><span data-en="76 patents">특허 76건</span></div>
   <div class="btns" data-intro><a class="p" href="#inq" data-en="Request a consultation">사업 문의하기</a><a href="#" data-en="Company profile (PDF)">회사소개서 받기</a></div>
  </div></div>
@@ -276,18 +279,18 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 </div>
 
 <section class="sec"><div class="wrap">
- <div class="head"><div><span class="bgw" aria-hidden="true">Business</span><h2 class="tit" data-en="Business">사업분야</h2><p class="tit-s" data-en="Four divisions covering design, supervision, research and R&amp;D">설계부터 감리, 연구, R&amp;D까지 네 개 본부가 맡고 있습니다</p></div></div>
+ <div class="head"><div><span class="bgw" aria-hidden="true" data-t="Business"></span><h2 class="tit" data-en="Business">사업분야</h2><p class="tit-s" data-en="Four divisions covering design, supervision, research and R&amp;D">설계부터 감리, 연구, R&amp;D까지 네 개 본부가 맡고 있습니다</p></div></div>
 </div>
  <div class="biz">
-  <a href="#"><img src="img/p_tower1.jpg" alt=""><div class="t"><h3 data-en="Design">설계사업본부</h3><p data-en="Fire strategy and system design under Korean and international codes">건축물 용도와 공간 특성에 맞춘 종합 방재계획, 국내외 기준 적용 설계</p></div></a>
-  <a href="#"><img src="img/p_tower4.jpg" alt=""><div class="t"><h3 data-en="Supervision">감리사업본부</h3><p data-en="Fire, electrical, telecom and mechanical supervision">소방·전기·통신·기계 감리 — 초고층, 국가기간시설, 대형 건축물</p></div></a>
-  <a href="#"><img src="img/p_tower3.jpg" alt=""><div class="t"><h3 data-en="Fire Research">방재연구소</h3><p data-en="Performance-based design and fire safety research">성능위주설계, 화재·피난 시뮬레이션, 국내외 방재기준 연구</p></div></a>
-  <a href="#"><img src="img/p_data.jpg" alt=""><div class="t"><h3>R&amp;D Center</h3><p data-en="AI fire engineering; designated Fire Safety Big Data Center">AI 소방설계 솔루션 개발, 과학기술정보통신부 지정 소방안전 빅데이터센터</p></div></a>
+  <a href="#"><img src="img/p_tower1.jpg" alt="초고층 업무·주거 건축물"><div class="t"><h3 data-en="Design">설계사업본부</h3><p data-en="Fire strategy and system design under Korean and international codes">건축물 용도와 공간 특성에 맞춘 종합 방재계획, 국내외 기준 적용 설계</p></div></a>
+  <a href="#"><img src="img/p_tower4.jpg" alt="도심 초고층 빌딩 외관"><div class="t"><h3 data-en="Supervision">감리사업본부</h3><p data-en="Fire, electrical, telecom and mechanical supervision">소방·전기·통신·기계 감리 — 초고층, 국가기간시설, 대형 건축물</p></div></a>
+  <a href="#"><img src="img/p_tower3.jpg" alt="초고층 주거·복합 단지"><div class="t"><h3 data-en="Fire Research">방재연구소</h3><p data-en="Performance-based design and fire safety research">성능위주설계, 화재·피난 시뮬레이션, 국내외 방재기준 연구</p></div></a>
+  <a href="#"><img src="img/p_data.jpg" alt="데이터와 AI 기술을 나타낸 이미지"><div class="t"><h3>R&amp;D Center</h3><p data-en="AI fire engineering; designated Fire Safety Big Data Center">AI 소방설계 솔루션 개발, 과학기술정보통신부 지정 소방안전 빅데이터센터</p></div></a>
  </div>
 </section>
 
 <section class="sec" style="padding-top:0"><div class="wrap">
- <div class="head"><div><span class="bgw" aria-hidden="true">Clients</span><h2 class="tit" data-en="Who we work with">이런 발주처와 일합니다</h2><p class="tit-s" data-en="What each client asks, and what we provide">발주처마다 확인하는 것이 다릅니다. 필요한 것부터 보여 드립니다.</p></div></div>
+ <div class="head"><div><span class="bgw" aria-hidden="true" data-t="Clients"></span><h2 class="tit" data-en="Who we work with">이런 발주처와 일합니다</h2><p class="tit-s" data-en="What each client asks, and what we provide">발주처마다 확인하는 것이 다릅니다. 필요한 것부터 보여 드립니다.</p></div></div>
  <div class="target">
   <div><h3 data-en="Public agencies">공공기관 · 공기업</h3><p class="q" data-en="&ldquo;Can they handle national facilities?&rdquo;">"국가시설을 맡겨도 되나?"</p><ul><li data-en="Airport, government building track record">공항·정부청사 수행 실적</li><li data-en="Class 1 license, ISO certifications">1급 면허, ISO 인증</li><li data-en="Project certificates on request">실적증명서 발급</li></ul></div>
   <div><h3 data-en="Enterprises &amp; developers">대기업 · 시행사</h3><p class="q" data-en="&ldquo;Have they done buildings like ours?&rdquo;">"우리 같은 건물을 해 봤나?"</p><ul><li data-en="Supertall and HQ buildings">초고층·사옥 설계</li><li data-en="Performance-based design reviews">성능위주설계 심의 대응</li><li data-en="AI design review (ATC+)">AI 설계 검토(ATC+)</li></ul></div>
@@ -306,19 +309,19 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 </section>
 
 <section class="sec"><div class="wrap">
- <div class="head"><div><span class="bgw" aria-hidden="true">Projects</span><h2 class="tit" data-en="Case Studies">수행 사례</h2><p class="tit-s" data-en="What we were asked to do, and what we delivered">어떤 과제를 맡아 무엇을 했는지 정리했습니다</p></div><a class="more" href="#" data-en="All projects">전체 실적 보기</a></div>
+ <div class="head"><div><span class="bgw" aria-hidden="true" data-t="Projects"></span><h2 class="tit" data-en="Case Studies">수행 사례</h2><p class="tit-s" data-en="What we were asked to do, and what we delivered">어떤 과제를 맡아 무엇을 했는지 정리했습니다</p></div><a class="more" href="#" data-en="All projects">전체 실적 보기</a></div>
  <div class="case">
-  <a href="#"><div class="ph"><img src="img/p_lotte.jpg" alt=""></div><div class="k" data-en="Supertall">초고층</div><h4 data-en="Lotte World Tower">잠실 롯데월드타워</h4>
+  <a href="#"><div class="ph"><img src="img/p_lotte.jpg" alt="잠실 롯데월드타워 전경"></div><div class="k" data-en="Supertall">초고층</div><h4 data-en="Lotte World Tower">잠실 롯데월드타워</h4>
    <dl><dt data-en="Task">과제</dt><dd data-en="Fire safety for a 123-storey supertall tower">123층 초고층 건축물의 화재·피난 안전 확보</dd><dt data-en="Work">수행</dt><dd data-en="Podium supervision, tower design, supertall supervision (2009&ndash;2010)">저층부 감리 → 고층부 설계 → 초고층 감리 (2009~2010)</dd><dt data-en="Result">결과</dt><dd data-en="Continuous involvement from design to supervision">설계부터 감리까지 한 회사가 연속 수행</dd></dl></a>
-  <a href="#"><div class="ph"><img src="img/hero_airport.jpg" alt=""></div><div class="k" data-en="National infrastructure">국가기간시설</div><h4 data-en="Incheon International Airport">인천국제공항</h4>
+  <a href="#"><div class="ph"><img src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"></div><div class="k" data-en="National infrastructure">국가기간시설</div><h4 data-en="Incheon International Airport">인천국제공항</h4>
    <dl><dt data-en="Task">과제</dt><dd data-en="Fire protection for Korea's gateway airport">국가 관문 공항의 단계별 소방시설</dd><dt data-en="Work">수행</dt><dd data-en="Phase 1 design (1993), Phase 1&middot;2 supervision (2004), T2 expansion design (2018)">1단계 설계(1993), 1·2단계 감리(2004), 제2여객터미널 확장 설계(2018)</dd><dt data-en="Result">결과</dt><dd data-en="25 years of involvement across phases">25년간 단계마다 참여</dd></dl></a>
-  <a href="#"><div class="ph"><img src="img/hero_complex.jpg" alt=""></div><div class="k" data-en="Industrial plant">산업·플랜트</div><h4 data-en="Hyundai Steel Dangjin Works">현대제철 당진공장</h4>
+  <a href="#"><div class="ph"><img src="img/hero_complex.jpg" alt="대형 복합시설 조감도"></div><div class="k" data-en="Industrial plant">산업·플랜트</div><h4 data-en="Hyundai Steel Dangjin Works">현대제철 당진공장</h4>
    <dl><dt data-en="Task">과제</dt><dd data-en="Fire protection for a large steel mill">대형 제철소 생산시설 소방</dd><dt data-en="Work">수행</dt><dd data-en="Phase 1 fire protection design (2007)">1기 소방설계 (2007)</dd><dt data-en="Result">결과</dt><dd data-en="To be filled with client data">성과 내용은 자료 받아 작성</dd></dl></a>
  </div>
 </div></section>
 
 <section class="sec bottom"><div class="wrap bt">
- <div><div class="head" style="margin-bottom:24px"><span class="bgw" aria-hidden="true">News</span><h2 class="tit" data-en="News">새소식</h2><a class="more" href="#" data-en="More">더보기</a></div>
+ <div><div class="head" style="margin-bottom:24px"><span class="bgw" aria-hidden="true" data-t="News"></span><h2 class="tit" data-en="News">새소식</h2><a class="more" href="#" data-en="More">더보기</a></div>
   <ul class="news">
    <li><a href="#" data-en="Received Minister of Climate, Energy and Environment Commendation">기후에너지환경부 장관 표창 수상</a><span>2025.11.20</span></li>
    <li><a href="#" data-en="Received Minister of SMEs and Startups Commendation">중소벤처기업부 장관 표창 수상</a><span>2025.10.02</span></li>
@@ -333,13 +336,15 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
  <div><h2 class="tit" data-en="Project Inquiry">사업 문의</h2><p data-en="Leave just three details. The responsible division will call you within one business day.">이름·회사명·연락처만 남겨 주시면 담당 본부가 1영업일 안에 연락드립니다.</p><div class="tel">02-2023-5000</div></div>
  <form onsubmit="event.preventDefault();alert('시안 화면입니다')">
   <input required placeholder="이름 *" data-ph-en="Name *"><input required placeholder="회사·기관명 *" data-ph-en="Company *"><input required placeholder="연락처 *" data-ph-en="Phone *">
-  <select class="full"><option data-en="Field (optional)">문의 분야 (선택)</option><option data-en="Design">설계</option><option data-en="Supervision">감리</option><option data-en="Performance-based design">성능위주설계</option><option data-en="R&amp;D / AI">연구개발·AI</option></select>
+  <select class="full" aria-label="문의 분야" name="field"><option data-en="Field (optional)">문의 분야 (선택)</option><option data-en="Design">설계</option><option data-en="Supervision">감리</option><option data-en="Performance-based design">성능위주설계</option><option data-en="R&amp;D / AI">연구개발·AI</option></select>
   <textarea placeholder="문의 내용 (선택)" data-ph-en="Message (optional)"></textarea>
   <div class="full agree"><label><input type="checkbox" required> <span data-en="I agree to the collection of personal information">개인정보 수집·이용 동의</span></label><button data-en="Send">문의 보내기</button></div>
  </form>
 </div></section>
 
 <div class="mcta"><a href="tel:0220235000" data-en="Call">전화 문의</a><a class="p" href="#inq" data-en="Inquiry">사업 문의</a></div>
+
+</main>
 
 <footer><div class="wrap">
  <div class="top"><div><a href="#" data-en="Privacy Policy">개인정보처리방침</a><a href="#" data-en="Email Policy">이메일무단수집거부</a><a href="#" data-en="Sitemap">사이트맵</a></div>
@@ -378,6 +383,7 @@ function setLang(l){lang=l;document.documentElement.lang=l;
  document.querySelectorAll('[data-ph-en]').forEach(function(e){if(e.dataset.phKo===undefined)e.dataset.phKo=e.placeholder;e.placeholder=l==='en'?e.dataset.phEn:e.dataset.phKo;});}
 setLang(new URLSearchParams(location.search).get('lang')==='en'?'en':'ko');
 </script>
+<script src="a11y.js"></script>
 <script src="motion.js"></script>
 <script src="gate.js"></script>
 </body>

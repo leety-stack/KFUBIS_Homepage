@@ -5,7 +5,7 @@ import { useAuth } from "../lib/auth";
 import { errText, fileUrl, pb, showTime, type Rec } from "../lib/pb";
 
 type L2 = { ko: string; en: string };
-type Block = { t: "hero" | "text" | "text2" | "nums" | "cta" | "sign" | "links"; img?: string; bg?: string; sub?: L2; h?: L2; p?: L2; link?: string; items?: { v: string; l: L2 }[]; links?: { t: L2; sub: L2; url: string }[] };
+type Block = { t: "hero" | "text" | "text2" | "nums" | "cta" | "sign" | "links"; img?: string; alt?: L2; bg?: string; sub?: L2; h?: L2; p?: L2; link?: string; items?: { v: string; l: L2 }[]; links?: { t: L2; sub: L2; url: string }[] };
 const NAMES: Record<Block["t"], string> = { hero: "제목 배너", text: "글·사진", text2: "사진·글", nums: "숫자 띠", cta: "문의 버튼", sign: "서명", links: "링크 목록" };
 const BGS = [["", "흰색"], ["#f5f6f8", "연회색"], ["#1d395e", "남색"], ["#111827", "검정"]];
 const DARK = new Set(["#1d395e", "#111827"]);
@@ -69,7 +69,7 @@ export default function PageEdit() {
     const dark = DARK.has(x.bg || ""); const st = { background: x.bg || undefined, color: dark ? "#fff" : undefined };
     let inner: React.ReactNode = null;
     if (x.t === "hero") inner = <div className="b-hero" style={{ backgroundImage: x.img ? `url(${img(x.img, true)})` : undefined, backgroundColor: "#334155" }}><small>{L(x.sub)}</small><h2>{L(x.h)}</h2></div>;
-    else if (x.t === "text" || x.t === "text2") inner = <div className={"b-text" + (x.t === "text2" ? " rev" : "")} style={st}><div><h3>{L(x.h)}</h3><p style={{ color: dark ? "#e5e7eb" : undefined }}>{L(x.p)}</p></div>{x.img ? <img src={img(x.img)} alt="" /> : <div style={{ aspectRatio: "4/3", background: "#e5e7eb", display: "grid", placeItems: "center", color: "#6b7280", fontSize: 12 }}>사진 없음</div>}</div>;
+    else if (x.t === "text" || x.t === "text2") inner = <div className={"b-text" + (x.t === "text2" ? " rev" : "")} style={st}><div><h3>{L(x.h)}</h3><p style={{ color: dark ? "#e5e7eb" : undefined }}>{L(x.p)}</p></div>{x.img ? <img src={img(x.img)} alt={x.alt?.[lang] || ""} /> : <div style={{ aspectRatio: "4/3", background: "#e5e7eb", display: "grid", placeItems: "center", color: "#6b7280", fontSize: 12 }}>사진 없음</div>}</div>;
     else if (x.t === "nums") inner = <div className="b-nums" style={x.bg ? { background: x.bg, color: dark ? "#fff" : "#111" } : undefined}>{(x.items || []).map((it, k) => <div key={k}><b>{it.v}</b><span>{L(it.l)}</span></div>)}</div>;
     else if (x.t === "sign") inner = <div className="b-sign" style={st}>{L(x.p)}<b style={dark ? { color: "#fff" } : undefined}>{L(x.h)}</b></div>;
     else if (x.t === "links") inner = <div style={{ ...st, padding: "28px 26px" }}><h3 style={{ fontSize: 19, marginBottom: 12 }}>{L(x.h)}</h3><ul style={{ display: "grid", gridTemplateColumns: mo ? "1fr" : "1fr 1fr", gap: "6px 24px", listStyle: "none", padding: 0 }}>{(x.links || []).map((k, n) => <li key={n} style={{ display: "flex", justifyContent: "space-between", gap: 8, borderBottom: "1px solid #e5e7eb", padding: "8px 0" }}><a href={k.url} target="_blank" rel="noreferrer" onClick={(e) => e.preventDefault()} style={{ color: "inherit" }}>{L(k.t)} ↗</a>{L(k.sub) && <small style={{ color: "#6b7280" }}>{L(k.sub)}</small>}</li>)}</ul></div>;
@@ -84,7 +84,10 @@ export default function PageEdit() {
       <div className="imgpick">{b?.img ? <img src={img(b.img)} alt="" /> : <span className="sub">없음</span>}
         {!ro && <label className="btn sm" style={{ justifySelf: "start" }}>내 PC에서 올리기<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) upload(f); }} /></label>}</div>
       {(rec?.images || []).length > 0 && <div className="lib">{(rec!.images as string[]).map((n) => <img key={n} src={img(n)} className={n === b?.img ? "on" : ""} alt="" onClick={() => !ro && change((x) => { x[bs].img = n; })} />)}</div>}
-      <span className="help">이 페이지의 사진 보관함에서 고르거나 새로 올림 · PC·모바일 크기는 자동</span></div>);
+      <span className="help">이 페이지의 사진 보관함에서 고르거나 새로 올림 · PC·모바일 크기는 자동</span>
+      {b?.img && <div className="f" style={{ marginTop: 10 }}><label>사진 설명 (대체 텍스트) <span className="help">({lang === "ko" ? "국문" : "영문"}) — 게시할 때 꼭 필요</span></label>
+        <input value={b.alt?.[lang] || ""} disabled={ro} placeholder={lang === "ko" ? "예: 인천국제공항 제2여객터미널 전경" : "e.g. Incheon Airport Terminal 2"} onChange={(e) => change((n) => { n[bs].alt = { ...(n[bs].alt || e2("")), [lang]: e.target.value }; })} />
+        <span className="help">사진을 볼 수 없는 분께 화면 읽기 프로그램이 읽어 주는 글입니다 (웹 접근성)</span></div>}</div>);
 
   return (
     <section className="view on">

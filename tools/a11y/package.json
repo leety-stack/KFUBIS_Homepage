@@ -1,0 +1,6 @@
+{
+  "name": "kfubis-a11y-check",
+  "private": true,
+  "description": "웹 접근성 자동 검사 (axe-core) — npm install 후 py -3.10 audit.py",
+  "dependencies": { "axe-core": "^4.14.1" }
+}

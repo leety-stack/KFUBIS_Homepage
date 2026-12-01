@@ -64,3 +64,10 @@ cd admin && npm install && npm run dev
 - 홈페이지(사용자단)가 쓸 공개 API(site.pb.js): `GET /api/site/page?slug=` 게시본 블록, `POST /api/site/hit {path, ref, utm, sid, lang}` 페이지 열 때 한 번(이름·IP 저장 안 함, 로봇 제외, 400일 보관), `GET /api/collections/i18n/records` 고정 문구, `GET /api/collections/seo_pages|seo_site/records` 검색 설정, `/sitemap.xml`·`/robots.txt`. 통계는 `GET /api/cms/stats?days=`(관리자)
 - 매일 09:00: 개인정보 기한(접수 후 180일) 지난 입사 지원서 삭제, 1영업일 넘은 신규 문의를 관리자 메일로 알림
 **운영 배포:** `docker compose up -d --build` (PocketBase), `admin/` 은 `npm run build` 결과를 웹서버에 올리고 `/api` 를 PocketBase로 넘김.
+
+## 웹 접근성 (KWCAG 2.2 인증 대비)
+
+- 인증 심사는 옵션(비용 별도), 구축 완료 후 진행. 개발은 처음부터 기준에 맞춤 — 항목별 정리: `docs/웹접근성_인증_대응.md`
+- 시안 공통: `시안/a11y.css`·`a11y.js` (본문 바로가기·초점 표시·언어/메뉴 상태·새 창 알림), 첫 화면 계열사 선택은 대화상자 규칙
+- 관리자: 사진마다 사진 설명(대체 텍스트) 칸, 설명 없으면 게시·노출 안 됨 (`server/pb_hooks/a11y.pb.js`)
+- 자동 검사: `tools/a11y` 에서 `npm install` 후 `py -3.10 audit.py`(axe-core), 키보드 점검 `py -3.10 keys.py`

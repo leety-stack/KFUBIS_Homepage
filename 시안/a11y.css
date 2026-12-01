@@ -1,0 +1,11 @@
+/* 시안 공통 접근성 (KWCAG 2.2 · WCAG 2.1 AA) — 모든 시안이 불러옴 */
+/* 반복 영역 건너뛰기: 키보드 첫 Tab 에서 보이는 "본문 바로가기" */
+.skip{position:fixed;left:12px;top:-80px;z-index:100000;background:#13294b;color:#fff!important;padding:14px 20px;font-weight:700;font-size:15px;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
+/* 초점 표시: 키보드로 이동할 때 항상 보이게 (마우스 클릭에는 안 보임) */
+:focus-visible{outline:3px solid #2457c5!important;outline-offset:2px!important}
+.gt :focus-visible,footer :focus-visible,.band :focus-visible,.panel :focus-visible,.nums :focus-visible{outline-color:#ffd24d!important}
+/* 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글 */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* 하위 메뉴는 키보드로 들어가도 열림 (마우스 올림과 같게) */
+main:focus{outline:none}

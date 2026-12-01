@@ -71,7 +71,7 @@ export default function MainSections() {
       <p className="help" style={{ marginTop: 10 }}><Link to="/works" style={{ textDecoration: "underline" }}>실적 관리</Link>에서 "메인 수행 사례에 보이기"를 켠 실적이 나옵니다.</p></>; break;
     case "news": body = <div className="grid2"><div className="f"><label>보일 개수</label><select value={st.count || 4} disabled={ro} onChange={(e) => S("count", Number(e.target.value))}>{[3, 4, 6].map((n) => <option key={n} value={n}>{n}건</option>)}</select></div>
       <div className="f"><label>가져올 글</label><select value={st.source} disabled={ro} onChange={(e) => S("source", e.target.value)}>{["새소식 + 보도자료", "새소식만", "상단 고정 글만"].map((o) => <option key={o}>{o}</option>)}</select></div></div>; break;
-    case "video": body = <div className="f"><label>YouTube 주소</label><input value={st.youtube || ""} disabled={ro} placeholder="https://www.youtube.com/watch?v=..." onChange={(e) => S("youtube", e.target.value)} /></div>; break;
+    case "video": body = <div className="f"><label>YouTube 주소</label><input value={st.youtube || ""} disabled={ro} placeholder="https://www.youtube.com/watch?v=..." onChange={(e) => S("youtube", e.target.value)} /><span className="help">웹 접근성 인증: 한글 자막을 켠 영상을 올리세요 (유튜브 스튜디오 › 자막). 말소리가 없는 영상은 내용을 설명하는 글이 따로 있어야 합니다.</span></div>; break;
     default: body = <div className="grid2"><div className="f full"><label>영역 제목 (국문)</label><input value={st.title_ko || ""} disabled={ro} onChange={(e) => S("title_ko", e.target.value)} /></div><div className="f full"><label>영역 제목 (영문)</label><input value={st.title_en || ""} disabled={ro} onChange={(e) => S("title_en", e.target.value)} /></div></div>;
   }
 

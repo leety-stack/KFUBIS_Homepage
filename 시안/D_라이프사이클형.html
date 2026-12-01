@@ -67,7 +67,7 @@ header.solid .logo .w{display:none}header.solid .logo .c{display:block}
 .mk .tp{font-size:13px;font-weight:700;color:var(--red)}
 .mk h3{font-size:22px;margin:6px 0 10px}
 .mk p{font-size:14.5px;color:var(--sub)}
-.mk h4{font-size:13px;color:#8b93a0;margin:20px 0 6px;font-weight:600}
+.mk h4{font-size:13px;color:#5f6774;margin:20px 0 6px;font-weight:600}
 .mk ul li{font-size:14.5px;padding:8px 0;border-top:1px solid var(--line)}
 .mk .go{margin-top:auto;padding-top:20px;font-weight:700;font-size:14px}
 .mk .go:hover{color:var(--red)}
@@ -113,7 +113,7 @@ header.solid .logo .w{display:none}header.solid .logo .c{display:block}
 /* 소식 */
 .news{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:40px}
 .news a{border-top:2px solid var(--ink);padding-top:16px}
-.news time{font-size:13px;color:#8b93a0}.news h3{font-size:16.5px;line-height:1.45;margin-top:8px}
+.news time{font-size:13px;color:#5f6774}.news h3{font-size:16.5px;line-height:1.45;margin-top:8px}
 .news a:hover h3{color:var(--red)}
 
 footer{background:#0b1626;color:#9aa6b8;padding:44px 0 56px;font-size:13px}
@@ -137,6 +137,7 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
 }
 @media (max-width:600px){.wrap{padding:0 18px}.news{grid-template-columns:1fr}.box ul{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="a11y.css">
 </head>
 <body data-reveal=".s .h2,.life li,.mk article,.case,.box,.dept li,.news a">
 
@@ -149,14 +150,15 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
 <nav class="mnav" id="mnav" onclick="this.classList.remove('open')"><a href="#" data-en="Company">회사소개</a><a href="#life" data-en="Business">사업분야</a><a href="#case" data-en="Projects">주요실적</a><a href="#rd" data-en="R&amp;D">연구개발</a><a href="#rd">ESG</a><a href="#news" data-en="Newsroom">홍보센터</a><a href="#" data-en="Careers">인재채용</a><a href="#contact" data-en="Project Inquiry">사업 문의</a></nav>
 
 <!-- 첫 화면 -->
+<main id="main">
 <section class="hero">
  <div class="msg"><div class="wrap"><span class="eyebrow" style="color:#ffb3b3">FIRE PROTECTION ENGINEERING · SINCE 1947</span>
   <h1 data-en="From planning to operation,<br>we take responsibility for fire safety">건물의 처음부터 끝까지,<br>화재 안전을 책임집니다</h1>
   <p data-en="Design · Supervision · Performance-based design · AI fire engineering">설계 · 감리 · 성능위주설계 · AI 소방 엔지니어링</p></div></div>
  <div class="cols">
-  <div class="col"><img src="img/hero_airport.jpg" alt=""><div class="lb"><small data-en="PUBLIC">PUBLIC</small><b data-en="National infrastructure">공공 · 국가기간시설</b><span data-en="Incheon Airport Phases 1–4">인천국제공항 1~4단계</span></div></div>
-  <div class="col"><img src="img/p_lotte.jpg" alt=""><div class="lb"><small>PRIVATE</small><b data-en="Supertall &amp; mixed-use">초고층 · 복합시설</b><span data-en="Lotte World Tower · Parc.1">롯데월드타워 · Parc.1</span></div></div>
-  <div class="col"><img src="img/p_night.jpg" alt=""><div class="lb"><small>INDUSTRIAL</small><b data-en="Industrial &amp; plants">산업시설 · 플랜트</b><span data-en="Samsung P2 · Hyundai Steel">삼성전자 평택 P2 · 현대제철</span></div></div>
+  <div class="col"><img src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"><div class="lb"><small data-en="PUBLIC">PUBLIC</small><b data-en="National infrastructure">공공 · 국가기간시설</b><span data-en="Incheon Airport Phases 1–4">인천국제공항 1~4단계</span></div></div>
+  <div class="col"><img src="img/p_lotte.jpg" alt="잠실 롯데월드타워 전경"><div class="lb"><small>PRIVATE</small><b data-en="Supertall &amp; mixed-use">초고층 · 복합시설</b><span data-en="Lotte World Tower · Parc.1">롯데월드타워 · Parc.1</span></div></div>
+  <div class="col"><img src="img/p_night.jpg" alt="야간의 대형 업무·산업시설"><div class="lb"><small>INDUSTRIAL</small><b data-en="Industrial &amp; plants">산업시설 · 플랜트</b><span data-en="Samsung P2 · Hyundai Steel">삼성전자 평택 P2 · 현대제철</span></div></div>
  </div>
 </section>
 
@@ -179,9 +181,9 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
  <span class="eyebrow">FOR CLIENTS</span>
  <h2 class="h2" data-en="What we do for each type of client">발주처 유형별로 이렇게 일합니다</h2>
  <div class="mk">
-  <article><div class="im"><img src="img/hero_airport.jpg" alt=""></div><div class="bd"><span class="tp" data-en="Public institutions">공공기관 · 공기업</span><h3 data-en="National infrastructure">국가기간시설</h3><p data-en="Long-term supervision and design for airports and government facilities, with documents ready for public procurement.">공항·정부시설의 설계와 장기 감리. 조달·입찰에 필요한 실적증명을 바로 발급합니다.</p><h4 data-en="Representative projects">대표 실적</h4><ul><li data-en="Incheon Airport Phase 1–2 supervision">인천국제공항 1·2단계 소방공사 감리</li><li data-en="Incheon Airport T2 Phase 4 design">인천국제공항 T2 4단계 설계</li><li data-en="Government Complex">정부종합청사</li></ul><a class="go" href="#" data-en="Request a certificate of performance →">실적증명 요청 →</a></div></article>
-  <article><div class="im"><img src="img/p_tower2.jpg" alt=""></div><div class="bd"><span class="tp" data-en="Conglomerates · developers">대기업 · 시행사</span><h3 data-en="Supertall &amp; mixed-use">초고층 · 복합시설</h3><p data-en="Fire strategies for 100+ story towers, resorts and complexes from design through supervision.">100층 이상 초고층과 복합리조트의 방재계획을 설계부터 감리까지.</p><h4 data-en="Representative projects">대표 실적</h4><ul><li data-en="Lotte World Tower (555m)">잠실 롯데월드타워 (555m)</li><li data-en="Parc.1, Yeouido">서울 여의도 Parc.1</li><li data-en="Haeundae LCT · Jeju Dream Tower">부산 LCT · 제주 드림타워</li></ul><a class="go" href="#" data-en="See projects →">실적 보기 →</a></div></article>
-  <article><div class="im"><img src="img/p_night.jpg" alt=""></div><div class="bd"><span class="tp" data-en="Industrial facilities">산업시설 · 플랜트</span><h3 data-en="Special hazards">특수 위험 시설</h3><p data-en="Plant design department and research on nuclear and battery fire risks.">플랜트설계부와 원전·리튬배터리 화재 연구로 특수 위험에 대응합니다.</p><h4 data-en="Representative projects">대표 실적</h4><ul><li data-en="Samsung Electronics Pyeongtaek P2">삼성전자 평택 P2</li><li data-en="Hyundai Steel Dangjin Plant 1">현대제철 당진공장 1기</li><li data-en="Nuclear fire impact assessment (national R&amp;D)">원전 화재영향평가 (국책과제)</li></ul><a class="go" href="#" data-en="See projects →">실적 보기 →</a></div></article>
+  <article><div class="im"><img src="img/hero_airport.jpg" alt="인천국제공항 제2여객터미널 전경"></div><div class="bd"><span class="tp" data-en="Public institutions">공공기관 · 공기업</span><h3 data-en="National infrastructure">국가기간시설</h3><p data-en="Long-term supervision and design for airports and government facilities, with documents ready for public procurement.">공항·정부시설의 설계와 장기 감리. 조달·입찰에 필요한 실적증명을 바로 발급합니다.</p><h4 data-en="Representative projects">대표 실적</h4><ul><li data-en="Incheon Airport Phase 1–2 supervision">인천국제공항 1·2단계 소방공사 감리</li><li data-en="Incheon Airport T2 Phase 4 design">인천국제공항 T2 4단계 설계</li><li data-en="Government Complex">정부종합청사</li></ul><a class="go" href="#" data-en="Request a certificate of performance →">실적증명 요청 →</a></div></article>
+  <article><div class="im"><img src="img/p_tower2.jpg" alt="도심 초고층 복합시설"></div><div class="bd"><span class="tp" data-en="Conglomerates · developers">대기업 · 시행사</span><h3 data-en="Supertall &amp; mixed-use">초고층 · 복합시설</h3><p data-en="Fire strategies for 100+ story towers, resorts and complexes from design through supervision.">100층 이상 초고층과 복합리조트의 방재계획을 설계부터 감리까지.</p><h4 data-en="Representative projects">대표 실적</h4><ul><li data-en="Lotte World Tower (555m)">잠실 롯데월드타워 (555m)</li><li data-en="Parc.1, Yeouido">서울 여의도 Parc.1</li><li data-en="Haeundae LCT · Jeju Dream Tower">부산 LCT · 제주 드림타워</li></ul><a class="go" href="#" data-en="See projects →">실적 보기 →</a></div></article>
+  <article><div class="im"><img src="img/p_night.jpg" alt="야간의 대형 업무·산업시설"></div><div class="bd"><span class="tp" data-en="Industrial facilities">산업시설 · 플랜트</span><h3 data-en="Special hazards">특수 위험 시설</h3><p data-en="Plant design department and research on nuclear and battery fire risks.">플랜트설계부와 원전·리튬배터리 화재 연구로 특수 위험에 대응합니다.</p><h4 data-en="Representative projects">대표 실적</h4><ul><li data-en="Samsung Electronics Pyeongtaek P2">삼성전자 평택 P2</li><li data-en="Hyundai Steel Dangjin Plant 1">현대제철 당진공장 1기</li><li data-en="Nuclear fire impact assessment (national R&amp;D)">원전 화재영향평가 (국책과제)</li></ul><a class="go" href="#" data-en="See projects →">실적 보기 →</a></div></article>
  </div>
 </div></section>
 
@@ -198,7 +200,7 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
  <span class="eyebrow">CASE STUDY</span>
  <h2 class="h2" data-en="Representative case">대표 사례</h2>
  <div class="case">
-  <div class="im"><img src="img/p_lotte.jpg" alt=""></div>
+  <div class="im"><img src="img/p_lotte.jpg" alt="잠실 롯데월드타워 전경"></div>
   <div><span class="eyebrow" style="color:var(--sub)" data-en="Supertall · Design + Supervision">초고층 · 설계 + 감리</span><h3 data-en="Lotte World Tower, Jamsil">잠실 롯데월드타워</h3><p class="meta">B6F~123F · 805,872㎡ · 555m</p>
    <ol>
     <li><b data-en="Challenge">과제</b><p data-en="Korea's tallest building — evacuation and smoke control for 123 floors">국내 최고층 건물, 123개 층의 피난과 제연</p></li>
@@ -244,6 +246,8 @@ footer img{height:30px;margin-bottom:14px}footer .lk{display:flex;gap:16px;margi
  </div>
 </div></section>
 
+</main>
+
 <footer><div class="wrap in">
  <div><img src="img/logo_w.png" alt="한방유비스(주)"><p data-en="Hanbang UBIS Co., Ltd. · 9F Seoul Forest IT Valley, 77 Seongsuil-ro, Seongdong-gu, Seoul<br>TEL +82-2-2023-5000 · FAX +82-2-2023-5007 · Business Reg. 220-81-15635">한방유비스(주) · 서울특별시 성동구 성수일로 77 서울숲IT밸리 9층 · 대표이사 최두찬, 김상일<br>TEL 02-2023-5000 · FAX 02-2023-5007 · 사업자등록번호 220-81-15635</p>
   <div class="lk"><a href="#" data-en="Privacy Policy">개인정보처리방침</a><a href="#" data-en="Terms">이용약관</a></div></div>
@@ -262,6 +266,7 @@ var hd = document.getElementById('hd');
 addEventListener('scroll', function () { hd.classList.toggle('solid', scrollY > 40); });
 setLang(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ko');
 </script>
+<script src="a11y.js"></script>
 <script src="motion.js"></script>
 <script src="gate.js"></script>
 </body>

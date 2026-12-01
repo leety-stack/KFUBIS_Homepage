@@ -8,6 +8,8 @@ import { errText, fileUrl, pb, showDate, type Rec } from "../lib/pb";
 const F: FieldDef[] = [
   { name: "image", label: "사진 (PC — 1920×1080 이상)", type: "image" },
   { name: "image_mo", label: "사진 (모바일, 없으면 PC 사진 사용)", type: "image" },
+  { name: "alt_ko", label: "사진 설명 (대체 텍스트) — 국문", type: "text", full: true, placeholder: "예: 인천국제공항 제2여객터미널 전경", help: "사진을 볼 수 없는 분께 읽어 주는 글. 보이게 켜려면 꼭 필요 (웹 접근성)" },
+  { name: "alt_en", label: "사진 설명 (대체 텍스트) — 영문", type: "text", full: true, placeholder: "영문 제목이 있으면 필수" },
   { name: "big", label: "큰 영문 글자", type: "text", full: true },
   { name: "title_ko", label: "제목 (국문)", type: "text", required: true }, { name: "title_en", label: "제목 (영문)", type: "text" },
   { name: "desc_ko", label: "설명 (국문)", type: "text" }, { name: "desc_en", label: "설명 (영문)", type: "text" },

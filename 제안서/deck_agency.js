@@ -256,6 +256,11 @@ CON.forEach((c, i) => {
   const ms = [[2, "시안 확정"], [5, "디자인 확정"], [12, "오픈"]];
   ms.forEach((m) => T(s, "▲ " + m[1], { x: x0 + m[0] * cw - 0.75, y: y0 + 0.45 + 7 * rh + 0.05, w: 1.5, h: 0.25, fontSize: 9, fontFace: B, color: C.red, align: "center" }));
   T(s, "기간은 시안 확정 시점과 자료(사진·실적·영문) 준비 속도에 따라 조정합니다.", { x: 0.62, y: 1.72, w: 9, h: 0.25, fontSize: 9.5, color: C.sub });
+  // 오픈 뒤 옵션: 웹 접근성 인증 (구축 완료 후, 비용 별도)
+  const yo = y0 + 0.45 + 7 * rh + 0.42;
+  s.addShape(pptx.ShapeType.rect, { x: 0.6, y: yo, w: 12.13, h: 0.5, fill: { color: "FBEDED" }, line: { color: "F2C9C9", width: 0.75 } });
+  T(s, "옵션 · 비용 별도", { x: 0.75, y: yo + 0.11, w: 1.6, h: 0.28, fontSize: 9.5, fontFace: EB, color: C.red });
+  T(s, "웹 접근성 품질인증 — 구축 완료(오픈) 후 인증기관 심사 신청 · 수정 대응, 기간은 인증기관 일정에 따름. 개발은 처음부터 인증 기준(KWCAG 2.2)에 맞춰 진행합니다.", { x: 2.3, y: yo + 0.11, w: 10.3, h: 0.28, fontSize: 10, color: C.ink });
   pageNo(s, 15);
 }
 
@@ -264,12 +269,12 @@ CON.forEach((c, i) => {
   const s = pptx.addSlide(); s.background = { color: C.off };
   label(s, "05", "SCOPE");
   T(s, "만들어 드리는 것과\n함께 준비할 것", { x: 0.6, y: 1.05, w: 5, h: 1.4, fontSize: 30, fontFace: EB, charSpacing: -1, lineSpacingMultiple: 1.1 });
-  const L = [["반응형 홈페이지", "PC · 태블릿 · 모바일, 국문 / 영문"], ["관리자(CMS) 23개 화면", "메뉴 · 페이지(옵션) · 배너 · 팝업 · 게시판 · 접수함 · 계정·권한"], ["자료 이관", "현재 홈페이지 실적 · 인증 · 소식 · 연혁"], ["품질 점검", "웹 접근성 기준 준수, 보안 점검, 검색 노출 SEO(옵션)"], ["교육 · 안정화", "담당자 교육, 오픈 후 안정화 지원"]];
+  const L = [["반응형 홈페이지", "PC · 태블릿 · 모바일, 국문 / 영문"], ["관리자(CMS) 23개 화면", "메뉴 · 페이지(옵션) · 배너 · 팝업 · 게시판 · 접수함 · 계정·권한"], ["자료 이관", "현재 홈페이지 실적 · 인증 · 소식 · 연혁"], ["품질 점검", "웹 접근성 기준(KWCAG 2.2)에 맞춘 개발, 보안 점검, 검색 노출 SEO(옵션)"], ["교육 · 안정화", "담당자 교육, 오픈 후 안정화 지원"], ["웹 접근성 인증 (옵션)", "구축 완료 후 인증기관 심사 진행 · 비용 별도"]];
   T(s, "DELIVERABLES", { x: 0.6, y: 2.85, w: 4, h: 0.25, fontSize: 9, fontFace: EB, color: C.red, charSpacing: 2 });
   L.forEach((l, i) => {
-    const y = 3.2 + i * 0.7;
+    const y = 3.2 + i * 0.6;
     s.addShape(pptx.ShapeType.line, { x: 0.6, y, w: 5.6, h: 0, line: { color: C.line, width: 0.75 } });
-    T(s, l[0], { x: 0.6, y: y + 0.12, w: 2.4, h: 0.3, fontSize: 12.5, fontFace: B });
+    T(s, l[0], { x: 0.6, y: y + 0.12, w: 2.4, h: 0.3, fontSize: 12.5, fontFace: B, color: l[0].includes("(옵션)") ? C.red : C.ink });
     T(s, l[1], { x: 3.0, y: y + 0.14, w: 3.3, h: 0.45, fontSize: 10.5, color: C.sub, lineSpacingMultiple: 1.3 });
   });
   s.addShape(pptx.ShapeType.rect, { x: 6.9, y: 1.05, w: 5.83, h: 5.6, fill: { color: C.dark }, line: { color: C.dark } });
