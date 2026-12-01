@@ -23,13 +23,13 @@ header.solid,header:hover{background:#fff;color:var(--ink);box-shadow:0 1px 0 va
 header.solid .logo .d,header:hover .logo .d{display:none}
 header.solid .logo .w,header:hover .logo .w{display:block}
 .gnb{flex:1;display:flex;justify-content:center}
-.gnb>li{width:150px;text-align:center}
+.gnb>li{width:120px;text-align:center}
 .gnb>li>a{display:block;line-height:90px;font-size:17px;font-weight:600}
 .gnb>li>a:hover{color:var(--red)}
 .mega{position:absolute;left:0;right:0;top:90px;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink);display:none}
 header:hover .mega{display:block}
 .mega .in{display:flex;justify-content:center;padding:22px 0 30px;margin-left:190px}
-.mega ul{width:150px;text-align:center;font-size:14.5px;color:#555}
+.mega ul{width:120px;text-align:center;font-size:14.5px;color:#555}
 .mega li{padding:5px 0}.mega a:hover{color:var(--red);text-decoration:underline}
 .util{width:190px;display:flex;justify-content:flex-end;gap:14px;font-size:13px;align-items:center}
 .util button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;opacity:.6}
@@ -163,7 +163,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 .about .txt::before{content:"SINCE 1947";position:absolute;right:-20px;bottom:-30px;font-size:clamp(70px,8vw,130px);font-weight:800;color:rgba(255,255,255,.06);letter-spacing:-.04em;white-space:nowrap}
 @media (max-width:1000px){.vcat{display:none}.vbar{bottom:40px!important}.vtxt{top:50%}}
 /* 추가: B2B 요소 */
-.hcta{background:var(--red);color:#fff!important;opacity:1!important;padding:9px 16px!important;font-weight:700!important;border-radius:2px}
+.hcta{background:var(--red);color:#fff!important;opacity:1!important;padding:9px 16px!important;font-weight:700!important;border-radius:2px;white-space:nowrap}
 .vtxt .ey{font-size:15px;letter-spacing:.04em;opacity:.85;margin-bottom:14px;display:block}
 .vtxt .facts{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:20px;font-size:15px}
 .vtxt .facts span{border-left:2px solid var(--red);padding-left:10px}
@@ -235,6 +235,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
    <li><a href="#" data-en="Business">사업분야</a></li>
    <li><a href="#" data-en="Projects">주요실적</a></li>
    <li><a href="#" data-en="R&amp;D">연구개발</a></li>
+   <li><a href="#">ESG</a></li>
    <li><a href="#" data-en="PR">홍보센터</a></li>
    <li><a href="#" data-en="Careers">인재채용</a></li>
   </ul>
@@ -245,6 +246,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
   <ul><li><a href="#" data-en="Design">설계</a></li><li><a href="#" data-en="Supervision">감리</a></li><li><a href="#" data-en="Fire Research">방재연구</a></li></ul>
   <ul><li><a href="#" data-en="Public">공공·국가기간시설</a></li><li><a href="#" data-en="High-rise">초고층·복합시설</a></li><li><a href="#" data-en="Industrial">산업·플랜트</a></li></ul>
   <ul><li><a href="#" data-en="R&amp;D Center">R&amp;D Center</a></li><li><a href="#" data-en="Projects">수행과제</a></li><li><a href="#" data-en="Patents">특허</a></li></ul>
+  <ul><li><a href="#" data-en="Environment">환경경영</a></li><li><a href="#" data-en="Safety &amp; Health">안전보건</a></li><li><a href="#" data-en="Quality">품질경영</a></li><li><a href="#" data-en="Social contribution">사회공헌</a></li></ul>
   <ul><li><a href="#" data-en="News">새소식</a></li><li><a href="#" data-en="Press">보도자료</a></li><li><a href="#" data-en="Brochure">회사소개서</a></li><li><a href="#" data-en="Video">홍보영상</a></li></ul>
   <ul><li><a href="#" data-en="Jobs">채용공고</a></li><li><a href="#" data-en="Apply">입사지원</a></li></ul>
  </div></div>
@@ -353,6 +355,7 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
  <details><summary data-en="Business">사업분야</summary><ul><li data-en="Design">설계</li><li data-en="Supervision">감리</li><li data-en="Fire Research">방재연구</li></ul></details>
  <details><summary data-en="Projects">주요실적</summary><ul><li data-en="Public">공공·국가기간시설</li><li data-en="High-rise">초고층·복합시설</li><li data-en="Industrial">산업·플랜트</li></ul></details>
  <details><summary data-en="R&amp;D">연구개발</summary><ul><li>R&amp;D Center</li><li data-en="Projects">수행과제</li><li data-en="Patents">특허</li></ul></details>
+ <details><summary>ESG</summary><ul><li data-en="Environment">환경경영</li><li data-en="Safety &amp; Health">안전보건</li><li data-en="Quality">품질경영</li><li data-en="Social contribution">사회공헌</li></ul></details>
  <details><summary data-en="PR">홍보센터</summary><ul><li data-en="News">새소식</li><li data-en="Press">보도자료</li><li data-en="Brochure">회사소개서</li></ul></details>
  <details><summary data-en="Careers">인재채용</summary><ul><li data-en="Jobs">채용공고</li><li data-en="Apply">입사지원</li></ul></details>
 </nav>
