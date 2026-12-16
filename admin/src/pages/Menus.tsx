@@ -7,7 +7,7 @@ import { errText, pb, type Rec } from "../lib/pb";
 const BOARD_TARGETS: [string, string][] = [["works", "실적"], ["news", "새소식·보도자료"], ["rnd", "R&D 과제"], ["certs", "인증·수상·특허"], ["downloads", "자료실"], ["jobs", "채용공고"], ["timeline", "연혁"], ["execs", "임원진"]];
 // 게시판별 분류 — 고르면 그 분류 글만 보임 (여러 개 고를 수 있음, 안 고르면 전체 + 화면 안 분류 탭)
 const BOARD_CATS: Record<string, string[]> = { works: ["공공·국가기간", "초고층·복합", "산업·플랜트"], news: ["새소식", "보도자료", "수상"], certs: ["인증", "수상", "특허", "면허"], downloads: ["회사소개서", "면허·등록증", "인증서", "카탈로그"], rnd: ["수행 중", "완료"], jobs: ["모집 중", "마감"] };
-const APP_TARGETS: [string, string][] = [["inquiry", "사업 문의 양식"], ["certreq", "실적증명 요청 양식"], ["apply", "입사 지원 양식"], ["location", "오시는 길 (지도·주소)"], ["video", "홍보영상 (메인 구성 › 홍보영상 주소)"], ["sitemap", "사이트맵"]];
+const APP_TARGETS: [string, string][] = [["inquiry", "사업 문의 양식"], ["certreq", "실적증명 요청 양식"], ["apply", "입사 지원 양식"], ["location", "오시는 길 (지도·주소)"], ["video", "홍보영상 (메인 구성 › 홍보영상 주소)"], ["sitemap", "사이트맵"], ["ci", "CI (로고·색상·글꼴 안내)"]];
 const TYPES: [string, string][] = [["page", "페이지"], ["board", "게시판"], ["app", "기능 화면"], ["url", "외부 링크"], ["none", "하위 메뉴만"]];
 
 export default function Menus() {

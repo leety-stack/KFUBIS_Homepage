@@ -236,7 +236,7 @@ try:
     print("== 6. 인증·특허·R&D·연혁·임원진")
     c1 = make("certs", {"cat": "특허", "name_ko": "특허" + TAG, "name_en": "Pat " + TAG, "org": "특허청", "no": "10-" + TAG[-5:], "status": "게시"})
     s, h, _ = page("/rnd/patents"); check("특허 → 연구개발 › 특허", "특허" + TAG in h)
-    s, h, _ = page("/company/certs"); check("특허 → 인증·수상(전체)에도", "특허" + TAG in h)
+    s, h, _ = page("/company/certs?q=" + requests.utils.quote(TAG)); check("특허 → 인증·수상(전체)에도", "특허" + TAG in h)
     s, h, _ = page("/company/certs?cat=" + requests.utils.quote("인증")); check("인증 탭에서는 빠짐", "특허" + TAG not in h)
     r1 = make("rnd", {"title_ko": "과제" + TAG, "title_en": "", "org": "과기정통부", "state": "수행 중", "start": "2026-01-01 00:00:00.000Z", "summary_ko": "요약" + TAG, "status": "게시"})
     s, h, _ = page("/rnd/projects"); check("R&D 과제 목록·요약", "과제" + TAG in h and "요약" + TAG in h)
@@ -272,6 +272,11 @@ try:
     check("접수한 지원서 첨부는 비로그인으로 못 받음", requests.get(f"{B}/api/files/applications/{d.get('id')}/{(d.get('resume') or ['x'])[0]}").status_code in (403, 404))
     patch("jobs", j1["id"], {"state": "마감"})
     s, h, _ = page(f"/careers/jobs/{j1.get('id')}"); check("마감하면 [지원하기] 사라짐", "/careers/apply?job=" not in h)
+    s, h, _ = page("/en/careers/jobs"); check("영문 공고명 없으면 영문 사이트에서 숨김", "채용" + TAG not in h)
+    s, h, _ = page(f"/careers/jobs/{j1.get('id')}"); check("영문 없는 글의 [ENG]는 영문 목록으로 (404 아님)", 'href="/en/careers/jobs" aria-current' not in h and 'lang="en">ENG' in h and 'href="/en/careers/jobs"' in h)
+    patch("jobs", j1["id"], {"title_en": "Job " + TAG, "part_en": "Design", "body_en": "<p>Duty " + TAG + "</p>"})
+    s, h, _ = page("/en/careers/jobs"); check("영문 공고명 넣으면 영문 목록에 영문으로", "Job " + TAG in h and "채용" + TAG not in h)
+    s, h, _ = page(f"/en/careers/jobs/{j1.get('id')}"); check("영문 상세 = 영문 내용·부문", "Duty " + TAG in h and ">Design<" in h)
 
     # ───────── 9. 팝업 ─────────
     print("== 9. 팝업")
@@ -303,6 +308,10 @@ try:
     patch("seo_site", seo["id"], {"site_url": "https://test" + TAG[-4:] + ".example", "naver": "NV" + TAG})
     s, h, _ = page("/company/ceo"); check("사이트 주소 → canonical·hreflang", f'rel="canonical" href="https://test{TAG[-4:]}.example/company/ceo"' in h and f'hreflang="en" href="https://test{TAG[-4:]}.example/en/company/ceo"' in h)
     check("네이버 확인 코드 → meta", f'name="naver-site-verification" content="NV{TAG}"' in h)
+    patch("seo_site", seo["id"], {"head_extra": f'<meta name="x-t" content="H{TAG}"><script src="https://www.googletagmanager.com/gtag/js?id=G-{TAG[-4:]}"></script><script>window.dl{TAG[-4:]}=1</script><script src="https://evil.example/x.js"></script><iframe src="https://evil.example/"></iframe><div onclick="x">d</div>'})
+    s, h, _ = page("/company/ceo")
+    check("head 추가 코드: meta·허용된 분석 스크립트·인라인 스크립트는 들어감", f'content="H{TAG}"' in h and f"gtag/js?id=G-{TAG[-4:]}" in h and f"window.dl{TAG[-4:]}=1" in h)
+    check("head 추가 코드: 허용 안 된 주소 스크립트·iframe·그 밖의 태그는 빠짐", "evil.example" not in h and 'onclick="x"' not in h)
     sm = requests.get(f"{B}/sitemap.xml").text
     check("sitemap.xml 에 사이트 주소·메뉴 주소", f"https://test{TAG[-4:]}.example/company/ceo" in sm)
     check("sitemap.xml 에 기능 화면 메뉴(오시는 길·사업 문의)도", "/company/location<" in sm and "/contact<" in sm)
@@ -313,6 +322,13 @@ try:
     s, h, _ = page("/company/ceo"); check("페이지 임시저장은 홈페이지에 안 보임", "임시" + TAG not in h)
     patch("pages", ceo["id"], {"live": dr, "published": "2026-12-16 01:00:00.000Z"})
     s, h, _ = page("/company/ceo"); check("게시하면 홈페이지에 반영", "임시" + TAG in h)
+
+    s, h, _ = page("/company/ci"); check("CI: 로고 설명(페이지 편집)·로고 파일·색상 HEX/RGB/CSS 변수·글꼴", "심볼" in h and "/assets/img/logo_a.png" in h and "#187EC3" in h and "24, 126, 195" in h and "var(--navy)" in h and "Pretendard" in h)
+    s, h, _ = page("/en/company/ci"); check("CI 영문", "Colors" in h and "Typography" in h)
+    check("CI 심볼·로고 그림 파일", all(requests.get(B + u).status_code == 200 for u in ["/assets/img/ci_symbol.png", "/assets/img/logo_a.png", "/assets/img/logo_w.png"]))
+    mn = first("menus", "slug='company/ci'")
+    patch("menus", mn["id"], {"name_ko": "씨아이" + TAG})
+    s, h, _ = page("/company/certs"); check("메뉴 이름 고치면 바로 반영 (기억해 둔 메뉴 새로 읽음)", "씨아이" + TAG in h)
 
     # ───────── 11. 홈페이지 양식 → 접수함 ─────────
     print("== 11. 홈페이지 양식 → 접수함")

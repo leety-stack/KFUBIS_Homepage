@@ -440,3 +440,24 @@ footer img{width:150px;margin-bottom:16px;opacity:.85}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 @media print{header.hd-site,.lnb,footer.ft,.mcta,.pops,.mmenu{display:none!important}.svis{margin-top:0;height:auto;padding:20px 0;color:#000;background:none!important}.svis::after{display:none}}
+/* CI (회사소개 › CI) */
+.ci section{padding:60px 0;border-top:1px solid var(--line)}.ci section:first-child{border-top:0;padding-top:20px}
+.ci h2{font-size:clamp(24px,2.4vw,32px);font-weight:700;margin-bottom:14px}
+.ci-lead{color:var(--sub);font-size:17px;max-width:860px;margin-bottom:30px}
+.ci-logos{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ci .pv{border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:50px 40px;min-height:220px}
+.ci .pv.dk{background:var(--navy);border-color:var(--navy)}.ci .pv img{max-width:100%;max-height:120px}
+.ci figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-weight:600}
+.ci-sym{display:grid;grid-template-columns:320px 1fr;gap:40px;align-items:center}.ci-sym .pv img{max-height:200px}
+.ci-sym ul{list-style:none;padding:0;display:grid;gap:14px;font-size:17px}.sw-dot{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:-3px}
+.ci-colors{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ci-colors li{border:1px solid var(--line);background:#fff}.ci-colors .sw{display:block;height:110px;border-bottom:1px solid var(--line)}
+.ci-colors h3{font-size:18px;margin:16px 18px 2px}.ci-colors .u{font-size:14px;color:var(--sub);margin:0 18px 12px;min-height:42px}
+.ci-colors dl{display:grid;grid-template-columns:44px 1fr;gap:4px 8px;margin:0 18px 18px;font-size:14px}.ci-colors dt{color:var(--sub);font-weight:600}
+.ci code{font-family:Consolas,"D2Coding",monospace;font-size:14px}
+.ci-code{background:#f1f5f9;border:1px solid var(--line);padding:18px 20px;margin-top:24px;overflow:auto;line-height:1.7}
+.ci-font{display:grid;gap:16px}.ci-font>div{border:1px solid var(--line);padding:24px 28px;background:#fff}
+.ci-font .smp{font-size:clamp(22px,2.6vw,34px);line-height:1.35}.ci-font .u{color:var(--sub);font-size:14px;margin-top:8px}
+.ci-rules{padding-left:22px;display:grid;gap:10px;font-size:17px}
+@media (max-width:900px){.ci-colors{grid-template-columns:repeat(2,1fr)}.ci-sym{grid-template-columns:1fr}.ci-logos{grid-template-columns:1fr}}
+@media (max-width:480px){.ci-colors{grid-template-columns:1fr}.ci figcaption{flex-direction:column;align-items:flex-start}}

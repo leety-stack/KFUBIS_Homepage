@@ -49,7 +49,7 @@ issues = 0
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     for vn, vp in [("PC", (1440, 900)), ("폰", (390, 844))]:
-        ctx = br.new_context(viewport={"width": vp[0], "height": vp[1]})
+        ctx = br.new_context(viewport={"width": vp[0], "height": vp[1]}, reduced_motion="reduce")
         ctx.add_init_script("try{sessionStorage.setItem('kf_gate','seen')}catch(e){}")
         for p in pages:
             pg = ctx.new_page(); errs = []

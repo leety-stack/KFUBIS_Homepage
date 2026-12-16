@@ -112,8 +112,17 @@ PocketBase가 요청마다 관리자 DB를 읽어 화면을 만든다(별도 빌
 - 메인 순서·내용: "메인 화면 구성" (배너는 "메인 배너", 새소식 카드는 소식 관리의 대표 사진·제목)
 - 영문: `/en/…`. 영문 이름·제목이 빈 메뉴·글은 영문 사이트에서 숨김
 - 점검: 모든 주소 응답·axe(WCAG 2.1 AA) 0건·양식 접수 확인 (12/16)
+- CI: 회사소개 › CI (기능 화면 "ci") — 로고 파일·심볼·색상(HEX·RGB·CSS 변수)·글꼴·사용 기준. 로고 설명 글은 "페이지 편집" › company/ci
+- 속도: 문구·메뉴·회사 정보·검색 노출 기본값은 서버가 기억해 둠. 관리자에서 고치면 바로 새로 읽음(최대 1분 안에는 어떤 경우든 새로 읽음)
+- 검색 노출 "head 추가 코드": `<meta>`·`<link>`, 분석 도구 주소(구글 태그·애널리틱스, 네이버·카카오 분석, Cloudflare)의 스크립트, 태그 없는 인라인 스크립트만 들어감. 그 밖의 태그는 화면에 나가지 않음
+- 시험: `server/tests/site_test.py` (관리자 API로 바꾼 것이 홈페이지에 나오는지 210개), `tools/a11y/site_audit.py` (모든 화면 PC·휴대폰 axe·깨진 링크·가로 넘침)
 
-**운영 배포:** `docker compose up -d --build` (PocketBase), `admin/` 은 `npm run build` 결과를 웹서버에 올리고 `/api` 를 PocketBase로 넘김.
+### 옛 홈페이지 내용 옮기기 (`server/import/`, 저장소에 안 올림)
+- `extract.py` → `data.json`(옛 사이트 kfubis.co.kr 에서 뽑은 실적·R&D·소식·임원진·연혁·인증·페이지 글), `load.py` → 관리자 API로 넣기(사진은 옛 사이트에서 받아 올림, 사진 설명 포함)
+- 운영 서버에 넣을 때: `CMS_ADMIN_EMAIL=… CMS_ADMIN_PASSWORD=… py -3.10 server/import/load.py --pb https://운영주소` — 여러 번 실행해도 같은 글은 새로 만들지 않음. 페이지 편집 내용은 관리자가 손대지 않은 페이지만 바꿈(`--only 주소,주소` / `--force-pages`)
+- 방재사업본부(k-UBIS로 이전) 내용은 옮기지 않음. 영문은 옛 사이트에 읽을 만한 영문이 있던 것 + 실적·R&D·소식 제목은 새로 번역
+
+**운영 배포:** `docker compose -f docker-compose.prod.yml up -d --build` (nginx 설정 `kfubis-design.conf` 는 `nginx -t` 통과 확인, 12/16). 운영 전 할 일: 서버 `.env`(관리자 계정), PocketBase `/_/` › Settings › Mail 에 회사 SMTP 등록(답장·본부 알림 메일), 검색 노출 › 사이트 주소 입력, 옛 사이트 내용 옮기기(위 `load.py`).
 
 ## 웹 접근성 (KWCAG 2.2 인증 대비)
 

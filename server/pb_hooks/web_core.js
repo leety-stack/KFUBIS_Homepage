@@ -25,6 +25,18 @@ const clean = (h) => String(h || "")
   .replace(/<\/?(script|style|object|embed|link|meta|base|form|input|button|textarea|select|template|noscript|frame|frameset|applet)\b[^>]*>/gi, "")
   .replace(/<iframe\b(?![^>]*src\s*=\s*["']https:\/\/(www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com)\/)[^>]*>[\s\S]*?<\/iframe>/gi, "")
   .replace(/<[a-z][a-z0-9:-]*\b[^>]*>/gi, cleanTag);
+// 검색 노출 "head 추가 코드"(최고 관리자만): meta·link 와 분석 도구 스크립트만 넣음 — 그 밖의 태그·허용 안 된 주소의 스크립트는 뺌
+const HEAD_HOSTS = /^https:\/\/(www\.googletagmanager\.com|www\.google-analytics\.com|wcs\.naver\.net|t1\.daumcdn\.net|t1\.kakaocdn\.net|static\.cloudflareinsights\.com)\//i;
+const headSafe = (h) => {
+  const out = [];
+  String(h || "").replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>|<(meta|link)\b[^>]*>/gi, (all, attrs, inner, tag) => {
+    if (tag) { if (!/\brel\s*=\s*["']?(import|preload)/i.test(all)) out.push(cleanTag(all)); return ""; }
+    const src = (String(attrs).match(/\bsrc\s*=\s*["']([^"']+)["']/i) || [])[1];
+    if (src ? HEAD_HOSTS.test(src) && !inner.trim() : !/<\/?[a-z]/i.test(inner)) out.push(all);
+    return "";
+  });
+  return out.join("\n");
+};
 const json = (r, f) => { try { const s = r.getString(f); return s && s !== "null" ? JSON.parse(s) : null; } catch (_) { return null; } };
 const day = (v) => (v ? String(v).slice(0, 10).replace(/-/g, ".") : "");
 const fileUrl = (r, name, thumb) => (name ? `/api/files/${r.collection().name}/${r.id}/${encodeURIComponent(name)}${thumb ? "?thumb=" + thumb : ""}` : "");
@@ -33,6 +45,22 @@ const count = (coll, filter, params) => { try { return list(coll, filter, "", 0,
 const first = (coll, filter, params) => { try { return $app.findFirstRecordByFilter(coll, filter, params || {}); } catch (_) { return null; } };
 const nowStr = () => new Date().toISOString().replace("T", " ");
 const isMobileUA = (ua) => /Mobi|iPhone|Android.*Mobile/i.test(String(ua || ""));
+
+// ── 자주 읽는 설정(문구·메뉴·회사 정보·검색 노출 기본값)은 VM마다 기억 ──
+// 관리자가 이 컬렉션을 고치면 web.pb.js 가 판 번호(web_ver)를 올림 → 모든 VM이 다음 요청에서 다시 읽음 (안전하게 1분마다도 새로 읽음)
+const CACHED = ["i18n", "menus", "site_settings", "seo_site"];
+let MEMO = { v: -1, t: 0 };
+const ver = () => { try { return Number($app.store().get("web_ver")) || 0; } catch (_) { return 0; } };
+const bump = () => { try { $app.store().set("web_ver", ver() + 1); } catch (_) {} };
+function memo() {
+  const v = ver(), now = Date.now();
+  if (MEMO.v !== v || now - MEMO.t > 60000) {
+    const dict = {};
+    list("i18n", "key != ''").forEach((r) => (dict[r.getString("key")] = { ko: r.getString("ko"), en: r.getString("en") }));
+    MEMO = { v, t: now, dict, st: first("site_settings", "id != ''"), seo: first("seo_site", "id != ''"), menus: list("menus", "visible = true", "sort,created") };
+  }
+  return MEMO;
+}
 
 // ── 요청마다 하나: 언어·경로·문구·메뉴 ──
 function ctx(e) {
@@ -46,11 +74,12 @@ function ctx(e) {
   const c = { e, en, lang, path, q, base: en ? "/en" : "", ua: e.request.userAgent ? e.request.userAgent() : "" };
   // 관리자가 넣은 주소: 바깥 주소는 그대로, 홈페이지 주소는 영문이면 /en 붙임, 스크립트 주소는 막음
   c.url = (p) => (badUrl(p || "") ? "#" : /^(https?:|mailto:|tel:|#)/.test(p || "") ? p : (c.base + (p === "/" && en ? "" : p || "/")) || "/");
-  c.alt = (toEn) => (toEn ? "/en" : "") + (path === "/" ? (toEn ? "" : "/") : path) || "/";
+  // 다른 언어 주소. 상세 글에 영문이 없으면 화면이 c.altEn(영문 목록)을 정해 둠 → [ENG]가 404로 가지 않게
+  c.alt = (toEn) => (toEn && c.altEn ? c.altEn : (toEn ? "/en" : "") + (path === "/" ? (toEn ? "" : "/") : path) || "/");
 
   // 다국어 문구
-  const dict = {};
-  list("i18n", "key != ''").forEach((r) => (dict[r.getString("key")] = { ko: r.getString("ko"), en: r.getString("en") }));
+  const M = memo();
+  const dict = M.dict;
   c.T = (k, vars) => {
     const d = I.DEF[k] || ["", k, k], v = dict[k] || {};
     let s = en ? (v.en || d[2] || v.ko || d[1]) : (v.ko || d[1]);
@@ -62,12 +91,12 @@ function ctx(e) {
   c.LL = (o) => (o ? (en ? o.en || o.ko || "" : o.ko || "") : ""); // {ko,en}
 
   // 회사 정보·검색 노출 기본값
-  c.st = first("site_settings", "id != ''");
-  c.seo = first("seo_site", "id != ''");
+  c.st = M.st;
+  c.seo = M.seo;
   c.S = (f) => (c.st ? c.st.getString(f) : "");
 
   // 메뉴 (보이기 켠 것, 영문 사이트는 영문 이름 있는 것만)
-  const ms = list("menus", "visible = true", "sort,created").filter((m) => !en || m.getString("name_en"));
+  const ms = M.menus.filter((m) => !en || m.getString("name_en"));
   const byId = {}; ms.forEach((m) => (byId[m.id] = m));
   c.tops = ms.filter((m) => !m.getString("parent"));
   c.kids = (m) => ms.filter((x) => x.getString("parent") === m.id);
@@ -116,7 +145,7 @@ function page(c, o) {
 ${c.seo && c.seo.getString("keywords") ? `<meta name="keywords" content="${esc(c.seo.getString("keywords"))}">` : ""}
 <link rel="canonical" href="${esc(canon)}">
 <link rel="alternate" hreflang="ko" href="${esc(siteUrl + c.alt(false))}">
-<link rel="alternate" hreflang="en" href="${esc(siteUrl + c.alt(true))}">
+${c.altEn ? "" : `<link rel="alternate" hreflang="en" href="${esc(siteUrl + c.alt(true))}">`}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${esc(siteName)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(/^https?:/.test(og) ? og : siteUrl + og)}"><meta property="og:url" content="${esc(canon)}">
@@ -124,9 +153,9 @@ ${verify("naver-site-verification", c.seo ? c.seo.getString("naver") : "")}
 ${verify("google-site-verification", c.seo ? c.seo.getString("google") : "")}
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="/assets/site.css?v=2">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 <link rel="stylesheet" href="/assets/a11y.css?v=1">
-${c.seo ? c.seo.getString("head_extra") : ""}
+${c.seo ? headSafe(c.seo.getString("head_extra")) : ""}
 </head>`;
   return head + `
 <body class="${o.main ? "home" : "sub"}"${o.main ? ' data-reveal=".head,.biz a,.case>a,.cards>a"' : ' data-reveal=".works>a,.certs>div,.execs>div,.cards>a"'}>
@@ -227,4 +256,4 @@ function popups(c, o) {
   }).join("")}</div>`;
 }
 
-module.exports = { esc, clean, badUrl, json, day, fileUrl, list, count, first, nowStr, ctx, page, isMobileUA };
+module.exports = { CACHED, bump, headSafe, esc, clean, badUrl, json, day, fileUrl, list, count, first, nowStr, ctx, page, isMobileUA };

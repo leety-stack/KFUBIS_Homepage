@@ -7,6 +7,16 @@ const { esc, clean, json, day, fileUrl, list, first } = W;
 const TOP_IMG = { company: "hero_coast.jpg", business: "p_tower1.jpg", projects: "hero_airport.jpg", rnd: "p_data.jpg", esg: "p_tower3.jpg", pr: "hero_complex.jpg", careers: "p_night.jpg", contact: "p_tower4.jpg" };
 const PER = 12;
 
+// ── 자주 쓰는 조각 ──
+// 사진 설명(국/영문 칸): 영문 사이트는 영문 설명, 없으면 국문
+const altOf = (c, r, f) => (c.en ? r.getString(f + "_en") || r.getString(f) : r.getString(f));
+// 메인 구역 머리: 배경 큰 글자 + 제목 + 부제 + (더 보기)
+const secHead = (id, bgw, h, more) => `<div class="head"><div>${bgw ? `<span class="bgw" aria-hidden="true" data-t="${esc(bgw)}"></span>` : ""}<h2 class="tit" id="${id}">${esc(h.t)}</h2>${h.s ? `<p class="tit-s">${esc(h.s)}</p>` : ""}</div>${more || ""}</div>`;
+const moreLink = (href, label, title) => `<a class="more" href="${esc(href)}">${esc(label)}<span class="sr-only"> — ${esc(title)}</span></a>`;
+const emptyBox = (c) => `<div class="empty">${esc(c.T("board.empty"))}</div>`;
+// 4자리 년도 (연도만 아는 인증·수상은 1월 1일로 저장)
+const yearOf = (v) => String(v || "").slice(0, 4);
+
 function handle(e) {
   const c = W.ctx(e);
   const p = c.path;
@@ -56,14 +66,14 @@ function mainView(c) {
       const items = (st.items || []).filter((x) => x && (c.en ? x.h_en || x.h_ko : x.h_ko));
       if (!items.length) return;
       const h = tt(c.en ? "Business" : "사업분야");
-      body += `<section class="sec" aria-labelledby="s-biz"><div class="wrap"><div class="head"><div><span class="bgw" aria-hidden="true" data-t="Business"></span><h2 class="tit" id="s-biz">${esc(h.t)}</h2>${h.s ? `<p class="tit-s">${esc(h.s)}</p>` : ""}</div></div></div>
+      body += `<section class="sec" aria-labelledby="s-biz"><div class="wrap">${secHead("s-biz", "Business", h)}</div>
  <div class="biz">${items.map((x) => `<a href="${esc(c.url(x.link || "#"))}"><img src="${esc(img(x.img, "1200x0"))}" alt="${esc(c.en ? x.alt_en || x.alt_ko : x.alt_ko)}"><div class="t"><h3>${esc(c.en ? x.h_en || x.h_ko : x.h_ko)}</h3><p>${esc(c.en ? x.p_en || "" : x.p_ko || "")}</p></div></a>`).join("")}</div></section>`;
     } else if (k === "who") {
       const items = (st.items || []).filter((x) => x && (c.en ? x.h_en : x.h_ko));
       if (!items.length) return;
       const h = tt(c.en ? "Who we work with" : "이런 발주처와 일합니다");
       const lines = (t) => String(t || "").split("\n").map((x) => x.trim()).filter(Boolean);
-      body += `<section class="sec" style="padding-top:0" aria-labelledby="s-who"><div class="wrap"><div class="head"><div><span class="bgw" aria-hidden="true" data-t="Clients"></span><h2 class="tit" id="s-who">${esc(h.t)}</h2>${h.s ? `<p class="tit-s">${esc(h.s)}</p>` : ""}</div></div>
+      body += `<section class="sec" style="padding-top:0" aria-labelledby="s-who"><div class="wrap">${secHead("s-who", "Clients", h)}
  <div class="target">${items.map((x) => `<div><h3>${esc(c.en ? x.h_en : x.h_ko)}</h3>${(c.en ? x.q_en : x.q_ko) ? `<p class="q">${esc(c.en ? x.q_en : x.q_ko)}</p>` : ""}<ul>${lines(c.en ? x.li_en : x.li_ko).map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>`).join("")}</div></div></section>`;
     } else if (k === "nums") {
       const items = (st.items || []).filter((x) => x && x.v);
@@ -77,7 +87,7 @@ function mainView(c) {
       if (!ws.length) return;
       const h = tt(T("main.cases"), T("main.cases_s"));
       body += `<section class="sec" aria-labelledby="s-cases"><div class="wrap">
- <div class="head"><div><span class="bgw" aria-hidden="true" data-t="Projects"></span><h2 class="tit" id="s-cases">${esc(h.t)}</h2><p class="tit-s">${esc(h.s)}</p></div><a class="more" href="${c.boardUrl("works")}">${esc(T("main.cases_more"))}<span class="sr-only"> — ${esc(h.t)}</span></a></div>
+ ${secHead("s-cases", "Projects", h, moreLink(c.boardUrl("works"), T("main.cases_more"), h.t))}
  <div class="case">${ws.map((w) => caseCard(c, w)).join("")}</div></div></section>`;
     } else if (k === "clients") {
       const items = (st.items || []).filter(Boolean);
@@ -93,7 +103,7 @@ function mainView(c) {
       const id = ytId(st.youtube);
       if (!id) return;
       const h = tt(T("main.video"));
-      body += `<section class="sec" aria-labelledby="s-video"><div class="wrap"><div class="head"><div><span class="bgw" aria-hidden="true" data-t="Video"></span><h2 class="tit" id="s-video">${esc(h.t)}</h2></div></div>
+      body += `<section class="sec" aria-labelledby="s-video"><div class="wrap">${secHead("s-video", "Video", { t: h.t })}
  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?rel=0&amp;cc_load_policy=1&amp;hl=${c.lang}" title="${esc(h.t)}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div></section>`;
     } else if (k === "inq") {
       const h = tt(c.en ? "Project Inquiry" : "사업 문의");
@@ -135,7 +145,7 @@ ${bs.map((b, i) => {
 
 function newsImg(c, r, thumb) {
   const img = r.getString("image") || (r.getStringSlice("photos")[0] || "");
-  const alt = r.getString("image") ? (c.en ? r.getString("image_alt_en") || r.getString("image_alt") : r.getString("image_alt")) : (c.en ? r.getString("photos_alt_en") || r.getString("photos_alt") : r.getString("photos_alt"));
+  const alt = altOf(c, r, r.getString("image") ? "image_alt" : "photos_alt");
   return img ? `<img src="${fileUrl(r, img, thumb || "400x300")}" alt="${esc(alt)}" loading="lazy">` : `<span class="noimg"><img src="/assets/img/logo_w.png" alt=""></span>`;
 }
 function newsCard(c, r, hx) {
@@ -150,13 +160,13 @@ function newsSec(c, st, h) {
   if (!rs.length) return "";
   const more = c.boardMenu("news", src === "새소식만" ? "새소식" : "") || c.boardMenu("news", "새소식");
   return `<section class="sec mnews" aria-labelledby="s-news"><div class="wrap">
- <div class="head"><div><span class="bgw" aria-hidden="true" data-t="News"></span><h2 class="tit" id="s-news">${esc(h.t)}</h2>${h.s ? `<p class="tit-s">${esc(h.s)}</p>` : ""}</div>${more ? `<a class="more" href="${c.url("/" + more.getString("slug"))}">${esc(c.T("main.more"))}<span class="sr-only"> — ${esc(h.t)}</span></a>` : ""}</div>
+ ${secHead("s-news", "News", h, more ? moreLink(c.url("/" + more.getString("slug")), c.T("main.more"), h.t) : "")}
  <div class="cards">${rs.map((r) => newsCard(c, r)).join("")}</div></div></section>`;
 }
 
 function caseCard(c, w) {
   const img = w.getString("image");
-  const alt = c.en ? w.getString("image_alt_en") || w.getString("image_alt") : w.getString("image_alt");
+  const alt = altOf(c, w, "image_alt");
   const row = (k, f) => { const v = c.L(w, f); return v ? `<dt>${esc(c.T(k))}</dt><dd>${esc(v)}</dd>` : ""; };
   const dl = row("works.task", "task") + row("works.work", "work") + row("works.result", "result");
   return `<a href="${esc(c.boardUrl("works", w.getString("type")) + "/" + w.id)}"><div class="ph">${img ? `<img src="${fileUrl(w, img, "1200x0")}" alt="${esc(alt)}" loading="lazy">` : ""}</div><div class="k">${esc(c.V(w.getString("type")))}</div><h3>${esc(c.en ? w.getString("name_en") : w.getString("name_ko"))}</h3>${dl ? `<dl>${dl}</dl>` : ""}</a>`;
@@ -273,6 +283,7 @@ const BOARD_CATS = {
   jobs: ["state", ["모집 중", "마감"]], execs: ["group", []], timeline: ["era", []],
 };
 
+// 게시판 목록: 메뉴의 연결 대상(board)마다 BOARD_VIEWS 의 함수 하나. 분류 탭·검색·쪽 이동은 boardList 가 공통으로 준비
 function boardList(o, board, mcat) {
   const c = o.c, T = c.T;
   const pg = Math.max(1, parseInt(c.q("page")) || 1);
@@ -289,99 +300,114 @@ function boardList(o, board, mcat) {
   const tabs = opts.length ? tabsHtml(c, catField, opts, cat, keep) : "<span></span>";
   const P = { n: W.nowStr(), cat, q };
   const catF = cat ? ` && ${catField} = {:cat}` : catIn(catField, mcats, P);
+  const tools = (n, gap) => `<div class="tools">${tabs}${searchHtml(c, q, keep)}</div>${cnt(c, n)}<div style="height:${gap}px"></div>`;
 
-  if (board === "works") {
+  return BOARD_VIEWS[board] ? BOARD_VIEWS[board]({ c, T, o, q, keep, P, catF, pg, tools }) : null;
+}
+
+const BOARD_VIEWS = {
+  works(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
     let f = "status = '게시'" + catF + (c.en ? " && name_en != ''" : "") + (q ? " && (name_ko ~ {:q} || name_en ~ {:q} || (client ~ {:q} && client_hidden = false))" : "");
     const all = list("works", f, "-year,sort", 0, 0, P);
     const rs = all.slice((pg - 1) * PER, pg * PER);
     const items = rs.map((w) => {
-      const img = w.getString("image"), alt = c.en ? w.getString("image_alt_en") || w.getString("image_alt") : w.getString("image_alt");
+      const img = w.getString("image"), alt = altOf(c, w, "image_alt");
       return `<a class="wk" href="${esc(c.url("/" + o.m.getString("slug")) + "/" + w.id)}"><div class="ph">${img ? `<img src="${fileUrl(w, img, "1200x0")}" alt="${esc(alt)}" loading="lazy">` : `<span class="noimg">${esc(T("works.noimg"))}</span>`}</div>
  <p class="k"><span>${esc(c.V(w.getString("type")))}</span><span>${esc(c.V(w.getString("scope")))}</span></p><h3>${esc(c.en ? w.getString("name_en") : w.getString("name_ko"))}</h3><p>${[w.getInt("year") || "", w.getBool("client_hidden") ? "" : esc(w.getString("client"))].filter(Boolean).join(" · ")}</p></a>`;
     });
     const cr = c.appMenu("certreq");
-    return { body: o.intro.html + `<div class="tools">${tabs}${searchHtml(c, q, keep)}</div>${cnt(c, all.length)}<div style="height:20px"></div>` +
-      (items.length ? `<div class="works">${items.join("")}</div>` : `<div class="empty">${esc(T("board.empty"))}</div>`) + pager(c, pg, all.length, PER, keep) +
+    return { body: o.intro.html + tools(all.length, 20) +
+      (items.length ? `<div class="works">${items.join("")}</div>` : emptyBox(c)) + pager(c, pg, all.length, PER, keep) +
       (cr ? `<p style="text-align:center;margin-top:50px"><a class="btn" href="${c.url("/" + cr.getString("slug"))}">${esc(T("works.certreq"))} →</a></p>` : "") };
-  }
+  },
 
-  if (board === "news") {
+  news(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
     const f = "status = '게시' && (publish_at = '' || publish_at <= {:n})" + catF + (c.en ? " && title_en != ''" : "") + (q ? " && (title_ko ~ {:q} || title_en ~ {:q})" : "");
     const all = list("news", f, "-pinned,-publish_at,-created", 0, 0, P);
     const rs = all.slice((pg - 1) * PER, pg * PER);
-    return { body: `<div class="tools">${tabs}${searchHtml(c, q, keep)}</div>${cnt(c, all.length)}<div style="height:20px"></div>` +
-      (rs.length ? `<div class="cards">${rs.map((r) => newsCard(c, r, "h2")).join("")}</div>` : `<div class="empty">${esc(T("board.empty"))}</div>`) + pager(c, pg, all.length, PER, keep) };
-  }
+    return { body: tools(all.length, 20) +
+      (rs.length ? `<div class="cards">${rs.map((r) => newsCard(c, r, "h2")).join("")}</div>` : emptyBox(c)) + pager(c, pg, all.length, PER, keep) };
+  },
 
-  if (board === "rnd") {
+  rnd(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
     const f = "status = '게시'" + catF + (c.en ? " && title_en != ''" : "") + (q ? " && (title_ko ~ {:q} || title_en ~ {:q} || org ~ {:q})" : "");
     const all = list("rnd", f, "-start,-created", 0, 0, P);
     const rs = all.slice((pg - 1) * PER, pg * PER);
     const per = (r) => [day(r.getString("start")).slice(0, 7), day(r.getString("end")).slice(0, 7)].filter(Boolean).join(" ~ ");
-    return { body: `<div class="tools">${tabs}${searchHtml(c, q, keep)}</div>${cnt(c, all.length)}<div style="height:20px"></div>` +
+    return { body: tools(all.length, 20) +
       (rs.length ? `<ul class="rnd">${rs.map((r) => {
         const img = r.getString("image"), sum = c.L(r, "summary");
-        return `<li><details><summary><span class="tbl"><span class="tag${r.getString("state") === "수행 중" ? " on" : ""}">${esc(c.V(r.getString("state")))}</span></span><h2 style="font-size:17px;font-weight:600">${esc(c.L(r, "title"))}</h2><span class="p">${esc(r.getString("org"))}${r.getString("org") && per(r) ? "<br>" : ""}${esc(per(r))}</span></summary>
- <div class="b${img ? "" : " noimg"}">${img ? `<img src="${fileUrl(r, img, "400x300")}" alt="${esc(c.en ? r.getString("image_alt_en") || r.getString("image_alt") : r.getString("image_alt"))}" loading="lazy">` : ""}<div><dl class="spec" style="grid-template-columns:110px 1fr;font-size:15px"><dt>${esc(T("rnd.org"))}</dt><dd>${esc(r.getString("org") || "-")}</dd><dt>${esc(T("rnd.period"))}</dt><dd>${esc(per(r) || "-")}</dd></dl>${sum ? `<p style="margin-top:16px;white-space:pre-line">${esc(sum)}</p>` : ""}</div></div></details></li>`;
-      }).join("")}</ul>` : `<div class="empty">${esc(T("board.empty"))}</div>`) + pager(c, pg, all.length, PER, keep) };
-  }
+        return `<li><details><summary><span class="tbl">${r.getString("state") ? `<span class="tag${r.getString("state") === "수행 중" ? " on" : ""}">${esc(c.V(r.getString("state")))}</span>` : ""}</span><h2 style="font-size:17px;font-weight:600">${esc(c.L(r, "title"))}</h2><span class="p">${esc(r.getString("org"))}${r.getString("org") && per(r) ? "<br>" : ""}${esc(per(r))}</span></summary>
+ <div class="b${img ? "" : " noimg"}">${img ? `<img src="${fileUrl(r, img, "400x300")}" alt="${esc(altOf(c, r, "image_alt"))}" loading="lazy">` : ""}<div><dl class="spec" style="grid-template-columns:110px 1fr;font-size:15px"><dt>${esc(T("rnd.org"))}</dt><dd>${esc(r.getString("org") || "-")}</dd><dt>${esc(T("rnd.period"))}</dt><dd>${esc(per(r) || "-")}</dd></dl>${sum ? `<p style="margin-top:16px;white-space:pre-line">${esc(sum)}</p>` : ""}</div></div></details></li>`;
+      }).join("")}</ul>` : emptyBox(c)) + pager(c, pg, all.length, PER, keep) };
+  },
 
-  if (board === "certs") {
+  certs(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
     const f = "status = '게시'" + catF + (c.en ? " && name_en != ''" : "") + (q ? " && (name_ko ~ {:q} || name_en ~ {:q} || no ~ {:q})" : "");
     const all = list("certs", f, "cat,-issued,-created", 0, 0, P);
     const per = 24, rs = all.slice((pg - 1) * per, pg * per);
-    return { body: `<div class="tools">${tabs}${searchHtml(c, q, keep)}</div>${cnt(c, all.length)}<div style="height:20px"></div>` +
+    return { body: tools(all.length, 20) +
       (rs.length ? `<div class="certs">${rs.map((r) => {
-        const img = r.getString("image"), alt = c.en ? r.getString("image_alt_en") || r.getString("image_alt") : r.getString("image_alt");
-        return `<div class="ct"><div class="ph">${img ? `<a href="${fileUrl(r, img)}" target="_blank" rel="noopener"><img src="${fileUrl(r, img, "400x0")}" alt="${esc(alt)}" loading="lazy"></a>` : `<span class="noimg" aria-hidden="true">${esc(c.V(r.getString("cat")))}</span>`}</div><p class="k">${esc(c.V(r.getString("cat")))}</p><h2 style="font-size:17px;line-height:1.4;margin-top:2px">${esc(c.L(r, "name"))}</h2><p>${[esc(r.getString("org")), esc(r.getString("no")), esc(day(r.getString("issued")))].filter(Boolean).join(" · ")}</p></div>`;
-      }).join("")}</div>` : `<div class="empty">${esc(T("board.empty"))}</div>`) + pager(c, pg, all.length, per, keep) };
-  }
+        const img = r.getString("image"), alt = altOf(c, r, "image_alt");
+        return `<div class="ct"><div class="ph">${img ? `<a href="${fileUrl(r, img)}" target="_blank" rel="noopener"><img src="${fileUrl(r, img, "400x0")}" alt="${esc(alt)}" loading="lazy"></a>` : `<span class="noimg" aria-hidden="true">${esc(c.V(r.getString("cat")))}</span>`}</div><p class="k">${esc(c.V(r.getString("cat")))}</p><h2 style="font-size:17px;line-height:1.4;margin-top:2px">${esc(c.L(r, "name"))}</h2><p>${[esc(r.getString("org")), esc(r.getString("no")), esc(yearOf(r.getString("issued")))].filter(Boolean).join(" · ")}</p></div>`;
+      }).join("")}</div>` : emptyBox(c)) + pager(c, pg, all.length, per, keep) };
+  },
 
-  if (board === "downloads") {
+  downloads(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
     const f = "status = '게시'" + catF + (c.en ? " && name_en != ''" : "") + (q ? " && (name_ko ~ {:q} || name_en ~ {:q})" : "");
     const all = list("downloads", f, "cat,-created", 0, 0, P);
     const rs = all.slice((pg - 1) * PER, pg * PER);
     const btn = (r, l) => (r.getString("file_" + l) ? `<a class="btn sm" href="/download/${r.id}?f=${l}">${esc(T("dl." + l))} ↓<span class="sr-only"> ${esc(c.L(r, "name"))}</span></a>` : "");
-    return { body: `<div class="tools">${tabs}${searchHtml(c, q, keep)}</div>${cnt(c, all.length)}<div style="height:16px"></div>` +
+    return { body: tools(all.length, 16) +
       (rs.length ? `<table class="tbl"><caption class="sr-only">${esc(o.title)}</caption><thead><tr><th scope="col" class="c mh">${esc(T("board.cat"))}</th><th scope="col">${esc(T("dl.name"))}</th><th scope="col" class="c">${esc(T("dl.file"))}</th></tr></thead><tbody>${rs.map((r) => {
         const req = r.getString("access") === "요청 후 발송";
         return `<tr><td class="c mh"><span class="tag">${esc(c.V(r.getString("cat")))}</span></td><td>${esc(c.L(r, "name"))}${req ? `<details style="margin-top:10px"><summary class="btn sm" style="display:inline-flex">${esc(T("dl.request"))}</summary><p style="font-size:14px;color:var(--sub);margin:12px 0">${esc(T("dl.req_lead"))}</p>${reqForm(c, r)}</details>` : ""}</td><td class="c" style="white-space:nowrap">${req ? "" : btn(r, "ko") + " " + btn(r, "en")}</td></tr>`;
-      }).join("")}</tbody></table>` : `<div class="empty">${esc(T("board.empty"))}</div>`) + pager(c, pg, all.length, PER, keep) };
-  }
+      }).join("")}</tbody></table>` : emptyBox(c)) + pager(c, pg, all.length, PER, keep) };
+  },
 
-  if (board === "jobs") {
-    const f = "status = '게시'" + catF + (q ? " && (title ~ {:q} || part ~ {:q})" : "");
+  jobs(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
+    const f = "status = '게시'" + catF + (c.en ? " && title_en != ''" : "") + (q ? " && (title ~ {:q} || title_en ~ {:q} || part ~ {:q})" : "");
     const all = list("jobs", f, "-created", 0, 0, P);
     const rs = all.slice((pg - 1) * PER, pg * PER);
-    return { body: `<div class="tools">${tabs}${searchHtml(c, q, keep)}</div>${cnt(c, all.length)}<div style="height:16px"></div>` +
+    return { body: tools(all.length, 16) +
       (rs.length ? `<table class="tbl"><caption class="sr-only">${esc(o.title)}</caption><thead><tr><th scope="col" class="c">${esc(T("jobs.state"))}</th><th scope="col">${esc(T("board.title"))}</th><th scope="col" class="mh">${esc(T("jobs.part"))}</th><th scope="col" class="mh">${esc(T("jobs.career"))}</th><th scope="col" class="c mh">${esc(T("jobs.due"))}</th></tr></thead><tbody>${rs.map((r) =>
-        `<tr><td class="c"><span class="tag${r.getString("state") === "모집 중" ? " on" : ""}">${esc(c.V(r.getString("state")))}</span></td><td><a href="${esc(c.url("/" + o.m.getString("slug")) + "/" + r.id)}">${esc(r.getString("title"))}</a></td><td class="mh">${esc(r.getString("part"))}</td><td class="mh">${esc(c.V(r.getString("career")))}</td><td class="c mh">${esc(r.getBool("until_filled") ? T("jobs.until") : day(r.getString("due")))}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">${esc(T("board.empty"))}</div>`) + pager(c, pg, all.length, PER, keep) };
-  }
+        `<tr><td class="c"><span class="tag${r.getString("state") === "모집 중" ? " on" : ""}">${esc(c.V(r.getString("state")))}</span></td><td><a href="${esc(c.url("/" + o.m.getString("slug")) + "/" + r.id)}">${esc(jobT(c, r, "title"))}</a></td><td class="mh">${esc(jobT(c, r, "part"))}</td><td class="mh">${esc(c.V(r.getString("career")))}</td><td class="c mh">${esc(r.getBool("until_filled") ? T("jobs.until") : day(r.getString("due")))}</td></tr>`).join("")}</tbody></table>` : emptyBox(c)) + pager(c, pg, all.length, PER, keep) };
+  },
 
-  if (board === "timeline") {
+  timeline(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
     const rs = list("timeline", "status = '게시'" + (c.en ? " && text_en != ''" : ""), "-year,-month,-created");
-    if (!rs.length) return { body: `<div class="empty">${esc(T("board.empty"))}</div>` };
+    if (!rs.length) return { body: emptyBox(c) };
     const eras = []; rs.forEach((r) => { const e = r.getString("era"); if (eras.indexOf(e) < 0) eras.push(e); });
     return { body: eras.map((era) => {
       const its = rs.filter((r) => r.getString("era") === era);
       const hl = its.filter((r) => r.getBool("highlight") && r.getString("photo"));
       const years = []; its.forEach((r) => { if (years.indexOf(r.getInt("year")) < 0) years.push(r.getInt("year")); });
-      return `<section class="tl-era"><h2>${esc(era)}</h2><div>${hl.length ? `<div class="tl-hl">${hl.map((r) => `<figure><img src="${fileUrl(r, r.getString("photo"), "1200x0")}" alt="${esc(c.en ? r.getString("photo_alt_en") || r.getString("photo_alt") : r.getString("photo_alt"))}" loading="lazy"><figcaption><b>${r.getInt("year")}${r.getInt("month") ? "." + String(r.getInt("month")).padStart(2, "0") : ""}</b>${esc(c.L(r, "text"))}</figcaption></figure>`).join("")}</div>` : ""}
+      return `<section class="tl-era"><h2>${esc(era)}</h2><div>${hl.length ? `<div class="tl-hl">${hl.map((r) => `<figure><img src="${fileUrl(r, r.getString("photo"), "1200x0")}" alt="${esc(altOf(c, r, "photo_alt"))}" loading="lazy"><figcaption><b>${r.getInt("year")}${r.getInt("month") ? "." + String(r.getInt("month")).padStart(2, "0") : ""}</b>${esc(c.L(r, "text"))}</figcaption></figure>`).join("")}</div>` : ""}
 ${years.map((y) => `<div class="tl-y"><b>${y}</b><ul>${its.filter((r) => r.getInt("year") === y).map((r) => `<li><span>${r.getInt("month") ? String(r.getInt("month")).padStart(2, "0") : ""}</span>${esc(c.L(r, "text"))}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
     }).join("") };
-  }
+  },
 
-  if (board === "execs") {
+  execs(b) {
+    const { c, T, o, q, keep, P, catF, pg, tools } = b;
     const rs = list("executives", "status = '게시'" + (c.en ? " && name_en != ''" : ""), "sort,created");
-    if (!rs.length) return { body: `<div class="empty">${esc(T("board.empty"))}</div>` };
+    if (!rs.length) return { body: emptyBox(c) };
     const groups = []; rs.forEach((r) => { const g = r.getString("group"); if (groups.indexOf(g) < 0) groups.push(g); });
     return { body: groups.map((g) => `<section class="grp">${groups.length > 1 ? `<h2 class="grp-h">${esc(c.V(g || ""))}</h2>` : ""}<div class="execs">${rs.filter((r) => r.getString("group") === g).map((r) => {
       const ph = r.getString("photo"), prof = c.en ? r.getString("profile_en") : r.getString("profile_ko");
       return `<div class="ex"><div class="ph">${ph ? `<img src="${fileUrl(r, ph, "400x500")}" alt="" loading="lazy">` : ""}</div><h3>${esc(c.L(r, "name"))}</h3><p>${esc(c.L(r, "title"))}</p>${prof ? `<details><summary>${esc(T("execs.profile"))}<span class="sr-only"> — ${esc(c.L(r, "name"))}</span></summary><div class="ed">${clean(prof)}</div></details>` : ""}</div>`;
     }).join("")}</div></section>`).join("") };
-  }
-  return null;
-}
+  },
+};
+
+// 채용공고 국/영문 (국문 칸 이름에 _ko 가 없음)
+const jobT = (c, r, f) => (c.en ? r.getString(f + "_en") || r.getString(f) : r.getString(f));
 
 // 요청 후 발송 자료 → 사업 문의 접수함으로 (분야 "기타", 내용에 자료명)
 function reqForm(c, r) {
@@ -420,11 +446,11 @@ function detailView(c, m, id) {
     const main = r.getString("image");
     img = main ? fileUrl(r, main, "1200x0") : "";
     const photos = r.getStringSlice("photos"), files = r.getStringSlice("attachments");
-    const palt = c.en ? r.getString("photos_alt_en") || r.getString("photos_alt") : r.getString("photos_alt");
+    const palt = altOf(c, r, "photos_alt");
     const NP = { n: W.nowStr() };
     const sibs = list("news", "status = '게시' && (publish_at = '' || publish_at <= {:n})" + catIn("cat", splitCats(mc), NP) + (c.en ? " && title_en != ''" : ""), "-pinned,-publish_at,-created", 0, 0, NP);
     body = `<article data-view-news="${r.id}"><div class="view-h"><p class="k">${esc(c.V(r.getString("cat")))}</p><h2>${esc(title)}</h2><p class="meta"><span>${esc(T("board.date"))} ${esc(day(r.getString("publish_at") || r.getString("created")))}</span>${r.getString("event_date") ? `<span>${esc(T("board.event"))} ${esc(day(r.getString("event_date")))}</span>` : ""}<span>${esc(T("board.views"))} ${r.getInt("views") + 1}</span></p></div>
- <div class="view-b">${main && html.indexOf(main) < 0 ? `<img class="lead-img" src="${fileUrl(r, main, "1200x0")}" alt="${esc(c.en ? r.getString("image_alt_en") || r.getString("image_alt") : r.getString("image_alt"))}">` : ""}<div class="ed">${html}</div>
+ <div class="view-b">${main && html.indexOf(main) < 0 ? `<img class="lead-img" src="${fileUrl(r, main, "1200x0")}" alt="${esc(altOf(c, r, "image_alt"))}">` : ""}<div class="ed">${html}</div>
  ${photos.length ? `<h3 class="sr-only">${esc(T("board.photos"))}</h3><div class="gal">${photos.map((p, i) => `<a href="${fileUrl(r, p)}" target="_blank" rel="noopener"><img src="${fileUrl(r, p, "400x300")}" alt="${esc(palt + (photos.length > 1 ? ` (${i + 1}/${photos.length})` : ""))}" loading="lazy"></a>`).join("")}</div>` : ""}
  ${files.length ? `<div class="files"><h3>${esc(T("board.files"))}</h3><ul>${files.map((f) => `<li><a href="${fileUrl(r, f)}" download>${esc(f.replace(/_[a-z0-9]{10}(\.\w+)$/i, "$1"))}</a></li>`).join("")}</ul></div>` : ""}</div></article>
  ${navHtml(sibs, (x) => c.L(x, "title"))}`;
@@ -442,22 +468,24 @@ function detailView(c, m, id) {
     desc = [c.V(r.getString("type")), c.V(r.getString("scope")), r.getInt("year") || ""].filter(Boolean).join(" · ");
     const cr = c.appMenu("certreq");
     body = `<div class="view-h"><p class="k">${esc(c.V(r.getString("type")))}</p><h2>${esc(title)}</h2></div>
- <div class="view-b"><div class="wk-view">${im ? `<img src="${img}" alt="${esc(c.en ? r.getString("image_alt_en") || r.getString("image_alt") : r.getString("image_alt"))}">` : `<div class="wk"><div class="ph"><span class="noimg">${esc(T("works.noimg"))}</span></div></div>`}
+ <div class="view-b"><div class="wk-view">${im ? `<img src="${img}" alt="${esc(altOf(c, r, "image_alt"))}">` : `<div class="wk"><div class="ph"><span class="noimg">${esc(T("works.noimg"))}</span></div></div>`}
  <dl class="spec">${row("works.type", c.V(r.getString("type")))}${row("works.scope", c.V(r.getString("scope")))}${r.getBool("client_hidden") ? "" : row("works.client", r.getString("client"))}${row("works.year", r.getInt("year") ? String(r.getInt("year")) : "")}${row("works.scale", r.getString("scale"))}${row("works.location", r.getString("location"))}</dl></div>
  ${story ? `<dl class="spec" style="margin-top:40px">${story}</dl>` : ""}
  ${cr ? `<p style="margin-top:30px"><a class="btn" href="${esc(c.url("/" + cr.getString("slug")) + "?project=" + encodeURIComponent(r.getString("name_ko")))}">${esc(T("works.certreq"))} →</a></p>` : ""}</div>
  ${navHtml(sibs, (x) => (c.en ? x.getString("name_en") : x.getString("name_ko")))}`;
   } else if (board === "jobs") {
-    r = first("jobs", "id = {:id} && status = '게시'", { id });
+    r = first("jobs", "id = {:id} && status = '게시'" + (c.en ? " && title_en != ''" : ""), { id });
     if (!r) return notFound(c);
-    title = r.getString("title");
+    title = jobT(c, r, "title");
     const open = r.getString("state") === "모집 중" && r.getBool("online_apply");
     const ap = c.appMenu("apply");
     body = `<div class="view-h"><p class="k">${esc(c.V(r.getString("state")))}</p><h2>${esc(title)}</h2></div>
- <div class="view-b"><dl class="spec">${r.getString("part") ? `<dt>${esc(T("jobs.part"))}</dt><dd>${esc(r.getString("part"))}</dd>` : ""}<dt>${esc(T("jobs.career"))}</dt><dd>${esc(c.V(r.getString("career")) || "-")}</dd><dt>${esc(T("jobs.due"))}</dt><dd>${esc(r.getBool("until_filled") ? T("jobs.until") : day(r.getString("due")) || "-")}</dd></dl>
- <div class="ed" style="margin-top:40px">${clean(r.getString("body"))}</div>
+ <div class="view-b"><dl class="spec">${r.getString("part") ? `<dt>${esc(T("jobs.part"))}</dt><dd>${esc(jobT(c, r, "part"))}</dd>` : ""}<dt>${esc(T("jobs.career"))}</dt><dd>${esc(c.V(r.getString("career")) || "-")}</dd><dt>${esc(T("jobs.due"))}</dt><dd>${esc(r.getBool("until_filled") ? T("jobs.until") : day(r.getString("due")) || "-")}</dd></dl>
+ <div class="ed" style="margin-top:40px">${clean(jobT(c, r, "body"))}</div>
  ${open && ap ? `<p style="margin-top:40px;text-align:center"><a class="btn p" href="${esc(c.url("/" + ap.getString("slug")) + "?job=" + r.id)}">${esc(T("jobs.apply"))}</a></p>` : ""}</div>`;
   } else return notFound(c);
+  // 국문 화면에서 이 글에 영문이 없으면 [ENG]는 영문 목록으로
+  if (!c.en && !r.getString(board === "works" ? "name_en" : "title_en")) c.altEn = "/en/" + m.getString("slug");
   body += `<div class="view-f"><a class="btn" href="${esc(listUrl)}">${esc(T("board.list"))}</a></div>`;
   return c.e.html(200, W.page(c, { title: `${title} | ${c.name(m)}`, top, desc, img, body: subWrap(c, { top, cur: m, title: c.name(m), extraCrumb: [c.name(m), listUrl], crumbTitle: title, body }) }));
 }
@@ -521,12 +549,12 @@ function appView(o, app) {
 </form></div>` };
   }
   if (app === "apply") {
-    const jobs = list("jobs", "status = '게시' && state = '모집 중' && online_apply = true", "-created");
+    const jobs = list("jobs", "status = '게시' && state = '모집 중' && online_apply = true" + (c.en ? " && title_en != ''" : ""), "-created");
     if (!jobs.length) return { body: `<div class="empty">${esc(T("apply.none"))}${c.boardMenu("jobs") ? `<p style="margin-top:20px"><a class="btn" href="${c.boardUrl("jobs")}">${esc(c.name(c.boardMenu("jobs")))}</a></p>` : ""}</div>` };
     const id = "ap", sel = c.q("job");
     return { body: `<div style="max-width:980px"><form class="qform wide" data-coll="applications" data-done="${esc(T("apply.done"))}" novalidate enctype="multipart/form-data">
  ${hp(c)}
- <label class="f full" for="${id}j"><span>${esc(T("apply.job"))} <span class="req">*<span class="sr-only">${esc(T("form.req"))}</span></span></span><select id="${id}j" name="job" required><option value="">${esc(T("form.choose"))}</option>${jobs.map((j) => `<option value="${j.id}"${j.id === sel ? " selected" : ""}>${esc(j.getString("title"))}</option>`).join("")}</select></label>
+ <label class="f full" for="${id}j"><span>${esc(T("apply.job"))} <span class="req">*<span class="sr-only">${esc(T("form.req"))}</span></span></span><select id="${id}j" name="job" required><option value="">${esc(T("form.choose"))}</option>${jobs.map((j) => `<option value="${j.id}"${j.id === sel ? " selected" : ""}>${esc(jobT(c, j, "title"))}</option>`).join("")}</select></label>
  ${fld(c, id + "n", "form.name", "name", { req: 1, ac: "name" })}${fld(c, id + "t", "form.tel", "tel", { req: 1, type: "tel", ac: "tel" })}
  ${fld(c, id + "e", "form.email", "email", { req: 1, type: "email", ac: "email" })}${fld(c, id + "c", "apply.career", "career", {})}
  ${fld(c, id + "m", "apply.message", "message", { area: 1, full: 1, max: 3000 })}
@@ -540,7 +568,57 @@ function appView(o, app) {
     return { body: id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?rel=0&amp;cc_load_policy=1&amp;hl=${c.lang}" title="${esc(o.title)}" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>` : `<div class="empty">${esc(T("video.none"))}</div>` };
   }
   if (app === "sitemap") return { body: sitemapBody(c) };
+  if (app === "ci") return { body: ciBody(c) };
   return null;
+}
+
+// ───────────────────────── CI (로고·색상·글꼴) ─────────────────────────
+// 로고 설명 글은 "페이지 편집"의 같은 주소(company/ci) 페이지가 이 화면 위에 나옴. 색·글꼴 값은 홈페이지 스타일(site.css)과 같은 값
+const CI_COLORS = [
+  ["UBIS Blue", "유비스 블루", "#187EC3", "--ci-blue", "심볼 왼쪽 면", "Left shape of the symbol"],
+  ["UBIS Red", "유비스 레드", "#E50522", "--ci-red", "심볼 오른쪽 면", "Right shape of the symbol"],
+  ["Navy", "네이비", "#1D395E", "--navy", "홈페이지 대표색 — 바닥글·버튼·제목 띠", "Main web color — footer, buttons, bands"],
+  ["Accent Red", "강조 레드", "#BC1616", "--red", "홈페이지 강조색 — 메뉴 선택·작은 제목", "Accent — active menu, eyebrow text"],
+  ["Ink", "본문 글자", "#222222", "--ink", "본문 글자", "Body text"],
+  ["Sub", "보조 글자", "#5F5F5F", "--sub", "설명·날짜 등 보조 글자", "Secondary text"],
+  ["Line", "구분선", "#DDDDDD", "--line", "표·카드 테두리", "Borders"],
+  ["Background", "바탕", "#F4F5F7", "--bg", "회색 바탕 구역", "Light background"],
+];
+const rgbOf = (hex) => { const v = parseInt(hex.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255].join(", "); };
+function ciBody(c) {
+  const en = c.en, ko = (k, e) => (en ? e : k);
+  const name = en ? c.S("name_en") || "Hanbang UBIS" : c.S("name_ko") || "한방유비스(주)";
+  const dl = (href, label) => `<a class="btn sm" href="${href}" download>${esc(label)} ↓</a>`;
+  return `<div class="ci">
+ <section aria-labelledby="ci-logo"><h2 id="ci-logo">${ko("시그니처", "Signature")}</h2>
+  <p class="ci-lead">${ko("심볼과 국문·영문 회사명을 한 덩어리로 묶은 기본 로고입니다. 밝은 바탕에는 컬러, 어두운 바탕에는 흰색 로고를 씁니다.", "The symbol combined with the Korean and English company names. Use the color logo on light backgrounds and the white logo on dark backgrounds.")}</p>
+  <div class="ci-logos"><figure><div class="pv"><img src="/assets/img/logo_a.png" alt="${esc(name + ko(" 컬러 로고", " color logo"))}"></div><figcaption>${ko("컬러 — 밝은 바탕", "Color — light backgrounds")} ${dl("/assets/img/logo_a.png", "PNG")}</figcaption></figure>
+  <figure><div class="pv dk"><img src="/assets/img/logo_w.png" alt="${esc(name + ko(" 흰색 로고", " white logo"))}"></div><figcaption>${ko("흰색 — 어두운 바탕", "White — dark backgrounds")} ${dl("/assets/img/logo_w.png", "PNG")}</figcaption></figure></div>
+ </section>
+ <section aria-labelledby="ci-sym"><h2 id="ci-sym">${ko("심볼", "Symbol")}</h2>
+  <div class="ci-sym"><div class="pv"><img src="/assets/img/ci_symbol.png" alt="${ko("한방유비스 심볼 — 파란 면과 빨간 면이 마주 보고 아래에 UBIS 글자", "Hanbang UBIS symbol — a blue and a red shape facing each other above the word UBIS")}"></div>
+  <ul><li><b class="sw-dot" style="background:#187EC3"></b>${ko("파란 면 — 유비스 블루", "Blue shape — UBIS Blue")}</li><li><b class="sw-dot" style="background:#E50522"></b>${ko("빨간 면 — 유비스 레드", "Red shape — UBIS Red")}</li><li><b class="sw-dot" style="background:#000"></b>${ko("UBIS 글자 — 검정 (어두운 바탕에서는 흰색)", "UBIS wordmark — black (white on dark backgrounds)")}</li></ul></div>
+ </section>
+ <section aria-labelledby="ci-color"><h2 id="ci-color">${ko("색상", "Colors")}</h2>
+  <p class="ci-lead">${ko("로고 색 2가지와 홈페이지에 쓰는 색입니다. 홈페이지 스타일(CSS)에서는 변수 이름으로 씁니다.", "Two logo colors and the web colors. In the site stylesheet (CSS) they are used as variables.")}</p>
+  <ul class="ci-colors">${CI_COLORS.map((x) => `<li><span class="sw" style="background:${x[2]}" aria-hidden="true"></span><h3>${esc(en ? x[0] : x[1])}</h3><p class="u">${esc(en ? x[5] : x[4])}</p>
+   <dl><dt>HEX</dt><dd><code>${x[2]}</code></dd><dt>RGB</dt><dd><code>${rgbOf(x[2])}</code></dd><dt>CSS</dt><dd><code>var(${x[3]})</code></dd></dl></li>`).join("")}</ul>
+  <pre class="ci-code" tabindex="0" aria-label="CSS"><code>:root {
+${CI_COLORS.map((x) => `  ${x[3]}: ${x[2].toLowerCase()};`).join("\n")}
+}</code></pre>
+ </section>
+ <section aria-labelledby="ci-font"><h2 id="ci-font">${ko("글꼴", "Typography")}</h2>
+  <p class="ci-lead">${ko("홈페이지 글꼴은 Pretendard(무료 글꼴, SIL 오픈 폰트 라이선스)입니다. 없는 환경에서는 맑은 고딕으로 보입니다.", "The web typeface is Pretendard (free, SIL Open Font License), falling back to Malgun Gothic.")}</p>
+  <div class="ci-font">${[["700", ko("굵게 · 제목", "Bold · Headings")], ["600", ko("약간 굵게 · 소제목", "SemiBold · Subheadings")], ["400", ko("보통 · 본문", "Regular · Body")]].map((w) => `<div><p class="smp" style="font-weight:${w[0]}">${ko("사람과 공간을 지키는 엔지니어링", "Engineering that protects people and places")}</p><p class="u">Pretendard ${w[0]} — ${esc(w[1])}</p></div>`).join("")}</div>
+  <pre class="ci-code" tabindex="0" aria-label="CSS"><code>font-family: Pretendard, "Malgun Gothic", sans-serif;</code></pre>
+ </section>
+ <section aria-labelledby="ci-rule"><h2 id="ci-rule">${ko("사용 기준", "Usage")}</h2>
+  <ul class="ci-rules"><li>${ko("로고 둘레에는 심볼 너비의 절반 이상 여백을 둡니다.", "Keep clear space of at least half the symbol width around the logo.")}</li>
+  <li>${ko("화면에서 시그니처는 가로 120px보다 작게 쓰지 않습니다. 더 작을 때는 심볼만 씁니다.", "Do not use the signature narrower than 120px on screen; use the symbol alone instead.")}</li>
+  <li>${ko("로고의 비율·색을 바꾸거나 기울이거나 그림자·테두리를 넣지 않습니다.", "Do not stretch, recolor, rotate or add shadows or outlines to the logo.")}</li>
+  <li>${ko("사진 위에 놓을 때는 글자가 또렷하게 보이는 밝기의 바탕에 놓습니다.", "On photos, place the logo only where it stays clearly legible.")}</li></ul>
+ </section>
+</div>`;
 }
 
 // ───────────────────────── 정책 문서·사이트맵 ─────────────────────────

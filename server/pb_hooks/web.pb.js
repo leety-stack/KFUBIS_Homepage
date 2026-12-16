@@ -39,3 +39,10 @@ onBootstrap((e) => {
     if (n) console.log("i18n: 기본 문구", n, "건 추가");
   } catch (err) { console.log("i18n seed", err); }
 });
+
+// 문구·메뉴·회사 정보·검색 노출 기본값을 고치면 홈페이지가 기억해 둔 값을 다시 읽게 함 (web_core.js memo)
+["i18n", "menus", "site_settings", "seo_site"].forEach((coll) => {
+  onRecordAfterCreateSuccess((e) => { require(`${__hooks}/web_core.js`).bump(); e.next(); }, coll);
+  onRecordAfterUpdateSuccess((e) => { require(`${__hooks}/web_core.js`).bump(); e.next(); }, coll);
+  onRecordAfterDeleteSuccess((e) => { require(`${__hooks}/web_core.js`).bump(); e.next(); }, coll);
+});

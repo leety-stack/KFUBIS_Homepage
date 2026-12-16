@@ -86,8 +86,9 @@ with sync_playwright() as p:
     check("영역 순서 바꾸기", free()[0] == f0[1])
     pg.locator(".secs li").nth(2).drag_to(pg.locator(".secs li").nth(3)); pg.wait_for_timeout(1200)
     check("잠긴 영역은 끌리지 않음", pg.locator(".secs li").first.get_attribute("draggable") is None)
-    vid = pg.locator(".secs li", has_text="홍보영상"); vid.locator(".sw").click(); pg.wait_for_timeout(800)
-    check("영역 노출 켜기 → 미리보기에 나타남", "홍보영상" in pg.inner_text(".mini"))
+    vid = pg.locator(".secs li", has_text="홍보영상"); on0 = "홍보영상" in pg.inner_text(".mini")
+    vid.locator(".sw").click(); pg.wait_for_timeout(800)
+    check("영역 노출 켜기/끄기 → 미리보기에 바로 반영", ("홍보영상" in pg.inner_text(".mini")) != on0)
     vid.locator(".sw").click(); pg.wait_for_timeout(600)
     pg.screenshot(path=str(OUT / "main.png"))
 
