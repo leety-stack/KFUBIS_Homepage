@@ -172,6 +172,13 @@ function caseCard(c, w) {
   return `<a href="${esc(c.boardUrl("works", w.getString("type")) + "/" + w.id)}"><div class="ph">${img ? `<img src="${fileUrl(w, img, "1200x0")}" alt="${esc(alt)}" loading="lazy">` : ""}</div><div class="k">${esc(c.V(w.getString("type")))}</div><h3>${esc(c.en ? w.getString("name_en") : w.getString("name_ko"))}</h3>${dl ? `<dl>${dl}</dl>` : ""}</a>`;
 }
 
+// 실적 카드 (주요실적 목록·페이지 "실적 카드" 블록 공통)
+function workCard(c, w, href, hx) {
+  const img = w.getString("image"), h = hx || "h3";
+  return `<a class="wk" href="${esc(href)}"><div class="ph">${img ? `<img src="${fileUrl(w, img, "1200x0")}" alt="${esc(altOf(c, w, "image_alt"))}" loading="lazy">` : `<span class="noimg">${esc(c.T("works.noimg"))}</span>`}</div>
+ <p class="k"><span>${esc(c.V(w.getString("type")))}</span><span>${esc(c.V(w.getString("scope")))}</span></p><${h}>${esc(c.en ? w.getString("name_en") : w.getString("name_ko"))}</${h}><p>${[w.getInt("year") || "", w.getBool("client_hidden") ? "" : esc(w.getString("client"))].filter(Boolean).join(" · ")}</p></a>`;
+}
+
 const ytId = (u) => { const m = String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ""; };
 
 // ───────────────────────── 하위 페이지 틀 ─────────────────────────
@@ -233,6 +240,18 @@ function blocksOf(c, pr) {
     } else if (b.t === "nums") {
       const its = (b.items || []).filter((x) => x && x.v);
       if (its.length) html += `<section class="${cls}"${bg}><div class="wrap"><div class="b-nums">${its.map((x) => { const n = String(x.v).replace(/[^0-9]/g, ""); return `<div><b>${n && n === String(x.v) ? `<span data-count="${n}">${esc(x.v)}</span>` : esc(x.v)}</b><span>${esc(L(x.l))}</span></div>`; }).join("")}</div></div></section>`;
+    } else if (b.t === "cards") {
+      const its = (b.cards || []).filter((x) => x && L(x.h));
+      if (its.length) html += `<section class="${cls} b-cards"${bg}><div class="wrap">${L(b.h) ? `<h2>${esc(L(b.h))}</h2>` : ""}<${b.numbered ? "ol" : "ul"} class="cards-g n${Math.min(its.length, 4)}">${its.map((x, k) => `<li>${b.numbered ? `<span class="no" aria-hidden="true">${String(k + 1).padStart(2, "0")}</span>` : ""}<h3>${esc(L(x.h))}</h3>${L(x.p) ? `<p>${esc(L(x.p))}</p>` : ""}</li>`).join("")}</${b.numbered ? "ol" : "ul"}></div></section>`;
+    } else if (b.t === "works") {
+      // 실적 관리의 수행 범위로 골라 표시 (설계·감리를 고르면 "설계+감리" 실적도 포함)
+      const sc = String(b.scope || "");
+      const P = { sc };
+      const f = "status = '게시'" + (sc ? (sc === "설계" || sc === "감리" ? " && (scope = {:sc} || scope = '설계+감리')" : " && scope = {:sc}") : "") + (c.en ? " && name_en != ''" : "");
+      const n = Math.min(Number(b.count) || 6, 12);
+      const all = list("works", f, "sort,-year", 0, 0, P); // 사진 있는 실적 먼저 (같은 조건 안에서는 정렬 순서대로)
+      const ws = all.filter((w) => w.getString("image")).concat(all.filter((w) => !w.getString("image"))).slice(0, n);
+      if (ws.length) html += `<section class="${cls} b-works"${bg}><div class="wrap"><div class="head">${L(b.h) ? `<h2>${esc(L(b.h))}</h2>` : "<span></span>"}<a class="more" href="${esc(c.boardUrl("works"))}">${esc(c.T("main.cases_more"))}<span class="sr-only"> — ${esc(L(b.h))}</span></a></div><div class="works">${ws.map((w) => workCard(c, w, c.boardUrl("works", w.getString("type")) + "/" + w.id, "h3")).join("")}</div></div></section>`;
     } else if (b.t === "sign") {
       html += `<section class="${cls}"${bg} style="padding-top:0"><div class="wrap"><p class="b-sign">${esc(L(b.p))}<b>${esc(L(b.h))}</b></p></div></section>`;
     } else if (b.t === "cta") {
@@ -312,9 +331,7 @@ const BOARD_VIEWS = {
     const all = list("works", f, "-year,sort", 0, 0, P);
     const rs = all.slice((pg - 1) * PER, pg * PER);
     const items = rs.map((w) => {
-      const img = w.getString("image"), alt = altOf(c, w, "image_alt");
-      return `<a class="wk" href="${esc(c.url("/" + o.m.getString("slug")) + "/" + w.id)}"><div class="ph">${img ? `<img src="${fileUrl(w, img, "1200x0")}" alt="${esc(alt)}" loading="lazy">` : `<span class="noimg">${esc(T("works.noimg"))}</span>`}</div>
- <p class="k"><span>${esc(c.V(w.getString("type")))}</span><span>${esc(c.V(w.getString("scope")))}</span></p><h3>${esc(c.en ? w.getString("name_en") : w.getString("name_ko"))}</h3><p>${[w.getInt("year") || "", w.getBool("client_hidden") ? "" : esc(w.getString("client"))].filter(Boolean).join(" · ")}</p></a>`;
+      return workCard(c, w, c.url("/" + o.m.getString("slug")) + "/" + w.id);
     });
     const cr = c.appMenu("certreq");
     return { body: o.intro.html + tools(all.length, 20) +

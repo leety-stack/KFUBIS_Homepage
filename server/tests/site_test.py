@@ -323,6 +323,8 @@ try:
     patch("pages", ceo["id"], {"live": dr, "published": "2026-12-16 01:00:00.000Z"})
     s, h, _ = page("/company/ceo"); check("게시하면 홈페이지에 반영", "임시" + TAG in h)
 
+    s, h, _ = page("/business/design"); check("설계: 카드 목록(업무 분야·번호 붙은 절차)·실적 카드(설계 실적 자동)", 'class="cards-g' in h and '<ol class="cards-g' in h and 'class="blk b-works' in h and h.count('class="wk"') >= 3)
+    check("머리글 하위메뉴는 1단 메뉴 위치에 맞춰 정렬(site.js megaAlign)", "megaAlign" in requests.get(B + "/assets/site.js").text)
     s, h, _ = page("/company/ci"); check("CI: 로고 설명(페이지 편집)·로고 파일·색상 HEX/RGB/CSS 변수·글꼴", "심볼" in h and "/assets/img/logo_a.png" in h and "#187EC3" in h and "24, 126, 195" in h and "var(--navy)" in h and "Pretendard" in h)
     s, h, _ = page("/en/company/ci"); check("CI 영문", "Colors" in h and "Typography" in h)
     check("CI 심볼·로고 그림 파일", all(requests.get(B + u).status_code == 200 for u in ["/assets/img/ci_symbol.png", "/assets/img/logo_a.png", "/assets/img/logo_w.png"]))

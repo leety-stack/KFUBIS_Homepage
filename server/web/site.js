@@ -14,6 +14,16 @@
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
   }
 
+  // ── 전체 하위메뉴(마우스 올림): 칸마다 위 1단 메뉴 바로 아래에 오게 (로고·오른쪽 버튼 폭이 달라도 맞음) ──
+  var gl = $$('.gnb>li'), mi = $('.mega .in');
+  function megaAlign() {
+    if (!mi || !gl.length) return;
+    mi.style.paddingLeft = '';
+    var x = gl[0].getBoundingClientRect().left - mi.getBoundingClientRect().left;
+    mi.style.paddingLeft = Math.max(0, Math.round(x)) + 'px';
+  }
+  if (mi) { mi.classList.add('js'); megaAlign(); addEventListener('resize', megaAlign); addEventListener('load', megaAlign); }
+
   // ── 휴대폰 전체 메뉴 ──
   var mm = $('#mm'), mb = $('.allmenu');
   function mmOpen(o) {

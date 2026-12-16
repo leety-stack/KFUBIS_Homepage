@@ -153,7 +153,7 @@ ${verify("naver-site-verification", c.seo ? c.seo.getString("naver") : "")}
 ${verify("google-site-verification", c.seo ? c.seo.getString("google") : "")}
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 <link rel="stylesheet" href="/assets/a11y.css?v=1">
 ${c.seo ? headSafe(c.seo.getString("head_extra")) : ""}
 </head>`;
@@ -169,7 +169,7 @@ ${mobileMenu(c)}
 <div class="mcta"><a href="tel:${esc(S("tel").replace(/[^0-9+]/g, ""))}">${c.en ? "Call" : "전화 문의"}</a><a class="p" href="${c.appUrl("inquiry", "/contact")}">${esc(T("header.contact"))}</a></div>
 ${popups(c, o)}
 ${o.gate ? `<script>window.KF_GATE=${JSON.stringify(o.gate).replace(/</g, "\\u003c")};</script><script src="/assets/gate.js?v=1" defer></script>` : ""}
-<script src="/assets/site.js?v=2" defer></script>
+<script src="/assets/site.js?v=3" defer></script>
 <script src="/assets/motion.js?v=1" defer></script>
 </body>
 </html>`;

@@ -5,8 +5,10 @@ import { useAuth } from "../lib/auth";
 import { errText, fileUrl, pb, showTime, type Rec } from "../lib/pb";
 
 type L2 = { ko: string; en: string };
-type Block = { t: "hero" | "text" | "text2" | "nums" | "cta" | "sign" | "links"; img?: string; alt?: L2; bg?: string; sub?: L2; h?: L2; p?: L2; link?: string; items?: { v: string; l: L2 }[]; links?: { t: L2; sub: L2; url: string }[] };
-const NAMES: Record<Block["t"], string> = { hero: "제목 배너", text: "글·사진", text2: "사진·글", nums: "숫자 띠", cta: "문의 버튼", sign: "서명", links: "링크 목록" };
+type Block = { t: "hero" | "text" | "text2" | "nums" | "cards" | "works" | "cta" | "sign" | "links"; img?: string; alt?: L2; bg?: string; sub?: L2; h?: L2; p?: L2; link?: string; items?: { v: string; l: L2 }[]; links?: { t: L2; sub: L2; url: string }[]; cards?: { h: L2; p: L2 }[]; numbered?: boolean; scope?: string; count?: number };
+const NAMES: Record<Block["t"], string> = { hero: "제목 배너", text: "글·사진", text2: "사진·글", nums: "숫자 띠", cards: "카드 목록", works: "실적 카드", cta: "문의 버튼", sign: "서명", links: "링크 목록" };
+// 실적 카드: 실적 관리의 "수행 범위"로 골라 자동 표시 ("설계"를 고르면 설계+감리 실적도 함께)
+const SCOPES = [["", "전체"], ["설계", "설계"], ["감리", "감리"], ["성능위주설계", "성능위주설계"]];
 const BGS = [["", "흰색"], ["#f5f6f8", "연회색"], ["#1d395e", "남색"], ["#111827", "검정"]];
 const DARK = new Set(["#1d395e", "#111827"]);
 const LINKS = [["inquiry", "사업 문의 양식"], ["tel", "전화 걸기"], ["profile", "회사소개서 내려받기"]];
@@ -19,6 +21,8 @@ const NEW: Record<Block["t"], () => Block> = {
   cta: () => ({ t: "cta", bg: "", link: "inquiry", h: e2("안내 문구"), p: { ko: "사업 문의", en: "Contact" } }),
   sign: () => ({ t: "sign", bg: "", p: e2("직함"), h: e2("이름") }),
   links: () => ({ t: "links", bg: "", h: e2("제목"), links: [{ t: e2("이름"), sub: e2(""), url: "https://" }] }),
+  cards: () => ({ t: "cards", bg: "", h: e2("제목"), numbered: false, cards: [0, 1, 2].map(() => ({ h: e2("항목"), p: e2("설명") })) }),
+  works: () => ({ t: "works", bg: "", h: e2("대표 실적"), scope: "", count: 6 }),
 };
 const same = (a: any, b: any) => JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
 
@@ -73,6 +77,8 @@ export default function PageEdit() {
     else if (x.t === "nums") inner = <div className="b-nums" style={x.bg ? { background: x.bg, color: dark ? "#fff" : "#111" } : undefined}>{(x.items || []).map((it, k) => <div key={k}><b>{it.v}</b><span>{L(it.l)}</span></div>)}</div>;
     else if (x.t === "sign") inner = <div className="b-sign" style={st}>{L(x.p)}<b style={dark ? { color: "#fff" } : undefined}>{L(x.h)}</b></div>;
     else if (x.t === "links") inner = <div style={{ ...st, padding: "28px 26px" }}><h3 style={{ fontSize: 19, marginBottom: 12 }}>{L(x.h)}</h3><ul style={{ display: "grid", gridTemplateColumns: mo ? "1fr" : "1fr 1fr", gap: "6px 24px", listStyle: "none", padding: 0 }}>{(x.links || []).map((k, n) => <li key={n} style={{ display: "flex", justifyContent: "space-between", gap: 8, borderBottom: "1px solid #e5e7eb", padding: "8px 0" }}><a href={k.url} target="_blank" rel="noreferrer" onClick={(e) => e.preventDefault()} style={{ color: "inherit" }}>{L(k.t)} ↗</a>{L(k.sub) && <small style={{ color: "#6b7280" }}>{L(k.sub)}</small>}</li>)}</ul></div>;
+    else if (x.t === "cards") inner = <div style={{ ...st, padding: "28px 26px" }}><h3 style={{ fontSize: 19, marginBottom: 12 }}>{L(x.h)}</h3><div style={{ display: "grid", gridTemplateColumns: mo ? "1fr" : "repeat(3,1fr)", gap: 10 }}>{(x.cards || []).map((k, n) => <div key={n} style={{ border: "1px solid #e5e7eb", padding: 12, background: dark ? "transparent" : "#fff" }}>{x.numbered && <small style={{ color: "#bc1616", fontWeight: 700 }}>{String(n + 1).padStart(2, "0")}</small>}<b style={{ display: "block", fontSize: 14 }}>{L(k.h)}</b><span style={{ fontSize: 12, color: dark ? "#e5e7eb" : "#6b7280", whiteSpace: "pre-line" }}>{L(k.p)}</span></div>)}</div></div>;
+    else if (x.t === "works") inner = <div style={{ ...st, padding: "28px 26px" }}><h3 style={{ fontSize: 19, marginBottom: 12 }}>{L(x.h)}</h3><div style={{ display: "grid", gridTemplateColumns: mo ? "1fr" : "repeat(3,1fr)", gap: 10 }}>{Array.from({ length: Math.min(x.count || 6, 6) }).map((_, n) => <div key={n} style={{ aspectRatio: "4/3", background: "#e5e7eb", display: "grid", placeItems: "center", color: "#6b7280", fontSize: 12 }}>실적 {n + 1}</div>)}</div><p className="help" style={{ marginTop: 8 }}>실적 관리에서 수행 범위 "{x.scope || "전체"}" 게시 실적을 순서대로 {x.count || 6}건 보여 줍니다</p></div>;
     else if (x.t === "cta") inner = <div className="b-cta" style={x.bg ? st : undefined}><strong>{L(x.h)}</strong><a>{L(x.p)}</a></div>;
     return <div key={i} className={"blk" + (i === bs ? " sel" : "")} data-name={NAMES[x.t]} onClick={() => setBs(i)}>{inner}</div>;
   };
@@ -131,6 +137,16 @@ export default function PageEdit() {
                   <div className="f"><label>주소</label><input value={k.url} disabled={ro} onChange={(e) => change((n) => { n[bs].links![i].url = e.target.value.trim(); })} /></div>
                   {!ro && <button className="btn sm" style={{ justifySelf: "end", color: "var(--pri)" }} onClick={() => change((n) => { n[bs].links!.splice(i, 1); })}>이 줄 삭제</button>}</div>)}
                 {!ro && <button className="btn sm" onClick={() => change((n) => { (n[bs].links = n[bs].links || []).push({ t: e2(""), sub: e2(""), url: "https://" }); })}>+ 링크 추가</button>}</>}
+              {b.t === "cards" && <>{tf("제목", b.h, (v) => change((n) => { n[bs].h![lang] = v; }))}
+                <label className="ck"><input type="checkbox" checked={!!b.numbered} disabled={ro} onChange={(e) => change((n) => { n[bs].numbered = e.target.checked; })} /> 번호 붙이기 (절차·단계일 때)</label>
+                {(b.cards || []).map((k, i) => <div key={i} style={{ border: "1px solid var(--line)", borderRadius: 8, padding: 10, display: "grid", gap: 6 }}>
+                  {tf(`항목 ${i + 1}`, k.h, (v) => change((n) => { n[bs].cards![i].h[lang] = v; }))}{tf("설명", k.p, (v) => change((n) => { n[bs].cards![i].p[lang] = v; }), true)}
+                  {!ro && <button className="btn sm" style={{ justifySelf: "end", color: "var(--pri)" }} onClick={() => change((n) => { n[bs].cards!.splice(i, 1); })}>이 항목 삭제</button>}</div>)}
+                {!ro && <button className="btn sm" disabled={(b.cards || []).length >= 8} onClick={() => change((n) => { (n[bs].cards = n[bs].cards || []).push({ h: e2(""), p: e2("") }); })}>+ 항목 추가</button>}</>}
+              {b.t === "works" && <>{tf("제목", b.h, (v) => change((n) => { n[bs].h![lang] = v; }))}
+                <div className="grid2"><div className="f"><label>수행 범위</label><select value={b.scope || ""} disabled={ro} onChange={(e) => change((n) => { n[bs].scope = e.target.value; })}>{SCOPES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
+                  <div className="f"><label>보여 줄 개수</label><select value={String(b.count || 6)} disabled={ro} onChange={(e) => change((n) => { n[bs].count = Number(e.target.value); })}>{[3, 6, 9, 12].map((k) => <option key={k} value={k}>{k}건</option>)}</select></div></div>
+                <span className="help">실적 사진·이름은 "실적 관리"에서 고칩니다. 대표 실적 순서(정렬 순서)대로 나옵니다</span></>}
               {b.t === "sign" && <>{tf("직함", b.p, (v) => change((n) => { n[bs].p![lang] = v; }))}{tf("이름", b.h, (v) => change((n) => { n[bs].h![lang] = v; }))}</>}
               {b.t === "cta" && <>{tf("안내 문구", b.h, (v) => change((n) => { n[bs].h![lang] = v; }))}{tf("버튼 글자", b.p, (v) => change((n) => { n[bs].p![lang] = v; }))}
                 <div className="f"><label>버튼 연결</label><select value={b.link || "inquiry"} disabled={ro} onChange={(e) => change((n) => { n[bs].link = e.target.value; })}>{LINKS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div></>}
