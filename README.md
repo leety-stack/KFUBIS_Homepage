@@ -96,6 +96,23 @@ cd admin && npm install && npm run dev
 - 변경 이력(history.pb.js): 게시판·사이트 구성·회사 정보·페이지·문구·검색 설정·역할·계정을 관리자 화면에서 바꾸면 `change_log`에 전·후 값을 남김(비밀번호 제외). `POST /api/cms/history/revert` — 수정은 이전 값으로, 추가는 지움, 삭제는 다시 만듦(사진·첨부 파일은 복구 안 됨). 그 뒤 같은 칸이 또 바뀌었으면 409로 확인 요청. 3년 보관
 - 홈페이지(사용자단)가 쓸 공개 API(site.pb.js): `GET /api/site/page?slug=` 게시본 블록, `POST /api/site/hit {path, ref, utm, sid, lang}` 페이지 열 때 한 번(이름·IP 저장 안 함, 로봇 제외, 400일 보관), `GET /api/collections/i18n/records` 고정 문구, `GET /api/collections/seo_pages|seo_site/records` 검색 설정, `/sitemap.xml`·`/robots.txt`. 통계는 `GET /api/cms/stats?days=`(관리자)
 - 매일 09:00: 개인정보 기한(접수 후 180일) 지난 입사 지원서 삭제, 1영업일 넘은 신규 문의를 관리자 메일로 알림
+## 홈페이지 (사용자 화면) — 시안 A 기업정통형 확정 (12/16)
+
+PocketBase가 요청마다 관리자 DB를 읽어 화면을 만든다(별도 빌드 없음). 관리자에서 고치면 새로고침만으로 반영.
+
+| 파일 | 내용 |
+|---|---|
+| `server/pb_hooks/web.pb.js` | 주소: `/assets/…`(server/web), `/download/{id}`(자료실, 받은 횟수 +1), `/{경로}`·`/en/{경로}` |
+| `server/pb_hooks/web_core.js` | 공통: 언어·메뉴·문구·머리글·바닥글·모바일 메뉴·팝업·검색 노출 태그 |
+| `server/pb_hooks/web_views.js` | 메인, 하위 페이지(페이지 편집 블록), 게시판 목록·상세, 기능 화면(오시는 길·사업 문의·실적증명 요청·입사 지원·홍보영상), 개인정보처리방침·이용약관·이메일무단수집거부·사이트맵, 404 |
+| `server/pb_hooks/web_i18n.js` | 고정 문구 기본값 — 관리자 "다국어 문구"에 없는 키는 서버 시작 때 넣음 |
+| `server/web/` | `site.css`·`site.js`(배너 자동 넘김·정지, 양식 접수, 팝업, 접속 통계)·`gate.js`(계열사 선택)·기본 사진 |
+
+- 메뉴 = 주소: 관리자 "메뉴 관리"의 메뉴 주소가 그대로 홈페이지 주소. 연결 방식 페이지(페이지 편집) · 게시판(분류 골라 일부만) · 기능 화면 · 외부 링크 · 하위 메뉴만
+- 메인 순서·내용: "메인 화면 구성" (배너는 "메인 배너", 새소식 카드는 소식 관리의 대표 사진·제목)
+- 영문: `/en/…`. 영문 이름·제목이 빈 메뉴·글은 영문 사이트에서 숨김
+- 점검: 모든 주소 응답·axe(WCAG 2.1 AA) 0건·양식 접수 확인 (12/16)
+
 **운영 배포:** `docker compose up -d --build` (PocketBase), `admin/` 은 `npm run build` 결과를 웹서버에 올리고 `/api` 를 PocketBase로 넘김.
 
 ## 웹 접근성 (KWCAG 2.2 인증 대비)

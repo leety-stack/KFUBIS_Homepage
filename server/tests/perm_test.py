@@ -194,7 +194,7 @@ s, _ = req("PATCH", f"/api/collections/i18n/records/{ik['id']}", {"en": "x"}, to
 s, _ = req("PATCH", f"/api/collections/i18n/records/{ik['id']}", {"en": ik["en"] + " (test)"}, token=promo); check(f"홍보 담당 문구 수정 ({s})", s == 200)
 # 페이지: 임시저장은 홈페이지에 안 보이고 게시해야 보임
 s, d = req("GET", "/api/collections/pages/records"); check(f"비로그인은 페이지 원본(임시저장 포함) 못 봄 ({d.get('totalItems', 0)}건)", d.get("totalItems", 0) == 0)
-pid = req("GET", "/api/collections/pages/records", token=top)[1]["items"][0]["id"]
+pid = next(x for x in req("GET", "/api/collections/pages/records?perPage=100", token=top)[1]["items"] if x["slug"] == "company/ceo")["id"]
 s, page0 = req("GET", "/api/site/page?slug=company/ceo"); check(f"홈페이지용 페이지 읽기 ({s}, 블록 {len(page0.get('blocks', []))})", s == 200 and page0.get("blocks"))
 nb = [dict(page0["blocks"][0], h={"ko": "시험 제목", "en": "Test"})] + page0["blocks"][1:]
 s, _ = req("PATCH", f"/api/collections/pages/records/{pid}", {"draft": nb, "live": nb}, token=pg2); check(f"'수정' 권한은 게시 못 함 ({s})", s in (400, 403, 404))
@@ -288,7 +288,7 @@ sp = next(x for x in req("GET", "/api/collections/seo_pages/records?perPage=50")
 req("PATCH", f"/api/collections/seo_pages/records/{sp['id']}", {"priority": 0.8, "changefreq": "weekly"}, token=top)
 sm = requests.get(f"{B}/sitemap.xml").text; check("사이트맵에 우선순위·갱신 주기", "<priority>0.8</priority>" in sm and "<changefreq>weekly</changefreq>" in sm)
 req("PATCH", f"/api/collections/seo_pages/records/{sp['id']}", {"no_sitemap": True}, token=top)
-check("사이트맵에서 빼기", "/projects<" not in requests.get(f"{B}/sitemap.xml").text)
+check("사이트맵에서 빼기", not _re.search(r"<loc>https?://[^/<]+/projects<", requests.get(f"{B}/sitemap.xml").text))
 req("PATCH", f"/api/collections/seo_pages/records/{sp['id']}", {"no_sitemap": False, "priority": 0, "changefreq": ""}, token=top)
 # 통계: 기기·브라우저·OS·검색어·시간대·들어온 사이트
 requests.post(f"{B}/api/site/hit", json={"path": "/", "ref": "https://search.naver.com/search.naver?query=%EC%86%8C%EB%B0%A9%EC%84%A4%EA%B3%84", "sid": "t" + uuid.uuid4().hex[:12]}, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36"})
@@ -319,7 +319,7 @@ s, bn = up("banners", {"title_ko": "접근성 배너", "visible": "true"}, {"ima
 s, bn = up("banners", {"title_ko": "접근성 배너", "visible": "true", "alt_ko": "시험 배너 사진"}, {"image": ("b.jpg", _img, "image/jpeg")}); check(f"배너 설명 넣으면 노출 ({s})", s == 200)
 if bn.get("id"): req("DELETE", f"/api/collections/banners/records/{bn['id']}", token=top)
 s, nw2 = up("news", {"cat": "새소식", "title_ko": "사진 모음 시험", "status": "게시", "publish_at": "2026-01-01 00:00:00.000Z"}, [("photos", ("p1.jpg", _img, "image/jpeg")), ("photos", ("p2.jpg", _img, "image/jpeg"))]); check(f"사진 모음 설명 없으면 게시 막힘 ({s})", s == 400)
-pg_ = req("GET", "/api/collections/pages/records", token=top)[1]["items"][0]
+pg_ = next(x for x in req("GET", "/api/collections/pages/records?perPage=100", token=top)[1]["items"] if x["slug"] == "company/ceo")
 bl = [dict(b) for b in (pg_.get("live") or [])]
 withimg = [i for i, b in enumerate(bl) if b.get("img")]
 check(f"처음 넣은 페이지 사진에 설명 채워짐 ({len(withimg)}개)", withimg and all((bl[i].get("alt") or {}).get("ko") for i in withimg))

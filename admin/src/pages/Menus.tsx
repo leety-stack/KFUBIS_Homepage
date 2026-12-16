@@ -4,8 +4,11 @@ import { useAuth } from "../lib/auth";
 import { dragProps, move, saveOrder } from "../lib/order";
 import { errText, pb, type Rec } from "../lib/pb";
 
-const BOARD_TARGETS: [string, string][] = [["works", "실적"], ["news", "새소식"], ["rnd", "R&D 과제"], ["certs", "인증·수상"], ["downloads", "자료실"], ["jobs", "채용공고"]];
-const TYPES: [string, string][] = [["page", "페이지"], ["board", "게시판"], ["url", "외부 링크"], ["none", "하위 메뉴만"]];
+const BOARD_TARGETS: [string, string][] = [["works", "실적"], ["news", "새소식·보도자료"], ["rnd", "R&D 과제"], ["certs", "인증·수상·특허"], ["downloads", "자료실"], ["jobs", "채용공고"], ["timeline", "연혁"], ["execs", "임원진"]];
+// 게시판별 분류 — 고르면 그 분류 글만 보임 (여러 개 고를 수 있음, 안 고르면 전체 + 화면 안 분류 탭)
+const BOARD_CATS: Record<string, string[]> = { works: ["공공·국가기간", "초고층·복합", "산업·플랜트"], news: ["새소식", "보도자료", "수상"], certs: ["인증", "수상", "특허", "면허"], downloads: ["회사소개서", "면허·등록증", "인증서", "카탈로그"], rnd: ["수행 중", "완료"], jobs: ["모집 중", "마감"] };
+const APP_TARGETS: [string, string][] = [["inquiry", "사업 문의 양식"], ["certreq", "실적증명 요청 양식"], ["apply", "입사 지원 양식"], ["location", "오시는 길 (지도·주소)"], ["video", "홍보영상 (메인 구성 › 홍보영상 주소)"], ["sitemap", "사이트맵"]];
+const TYPES: [string, string][] = [["page", "페이지"], ["board", "게시판"], ["app", "기능 화면"], ["url", "외부 링크"], ["none", "하위 메뉴만"]];
 
 export default function Menus() {
   const { level } = useAuth(); const lv = level("menu"); const toast = useToast();
@@ -41,7 +44,8 @@ export default function Menus() {
     if (!form) return;
     if (!form.name_ko?.trim()) { toast("메뉴 이름(국문)을 입력하세요"); return; }
     const { name_ko, name_en, slug, link_type, target, new_window, show_pc, show_mo } = form;
-    try { await pb.collection("menus").update(form.id, { name_ko, name_en, slug, link_type, target, new_window, show_pc, show_mo }); toast("저장했습니다 — 홈페이지 메뉴에 반영되었습니다"); await load(); }
+    const cat = link_type === "board" ? form.cat || "" : "";
+    try { await pb.collection("menus").update(form.id, { name_ko, name_en, slug, link_type, target, cat, new_window, show_pc, show_mo }); toast("저장했습니다 — 홈페이지 메뉴에 반영되었습니다"); await load(); }
     catch (e) { toast("저장하지 못했습니다 — " + errText(e)); }
   };
   const add = async (parent?: string) => {
@@ -93,7 +97,9 @@ export default function Menus() {
               <div className="linkbox">
                 <div className="f"><label>누르면 이동할 곳</label>
                   <div className="chips">{TYPES.map(([k, l]) => <label key={k}><input type="radio" name="lt" checked={form.link_type === k} disabled={ro} onChange={() => set("link_type", k)} /> {l}</label>)}</div></div>
-                {form.link_type === "board" && <div className="f"><label>연결 게시판</label><select value={form.target || ""} disabled={ro} onChange={(e) => set("target", e.target.value)}><option value="">선택</option>{BOARD_TARGETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>}
+                {form.link_type === "board" && <div className="f"><label>연결 게시판</label><select value={form.target || ""} disabled={ro} onChange={(e) => setForm({ ...form, target: e.target.value, cat: "" })}><option value="">선택</option>{BOARD_TARGETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>}
+                {form.link_type === "board" && BOARD_CATS[form.target] && <div className="f"><label>게시판 분류</label><div className="chips">{BOARD_CATS[form.target].map((c) => { const cur = String(form.cat || "").split(",").filter(Boolean); const on = cur.includes(c); return <label key={c}><input type="checkbox" checked={on} disabled={ro} onChange={() => set("cat", (on ? cur.filter((x) => x !== c) : [...cur, c]).join(","))} /> {c}</label>; })}</div><span className="help">고르지 않으면 전체 글이 보이고 화면 안에 분류 탭이 생깁니다</span></div>}
+                {form.link_type === "app" && <div className="f"><label>기능 화면</label><select value={form.target || ""} disabled={ro} onChange={(e) => set("target", e.target.value)}><option value="">선택</option>{APP_TARGETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><span className="help">"페이지 편집"에 같은 주소의 페이지가 있으면 그 내용이 양식 위에 소개 글로 보입니다</span></div>}
                 {form.link_type === "page" && <div className="f"><label>연결 페이지</label>{pageList && pageList.length ? <select value={form.target || ""} disabled={ro} onChange={(e) => set("target", e.target.value)}><option value="">선택</option>{pageList.map((p) => <option key={p.id} value={p.slug}>{p.name} ({p.slug})</option>)}{form.target && !pageList.some((p) => p.slug === form.target) && <option value={form.target}>{form.target} (없는 페이지)</option>}</select> : <input value={form.target || ""} disabled={ro} placeholder="예: company/ceo" onChange={(e) => set("target", e.target.value)} />}<span className="help">페이지 내용은 "페이지 편집(옵션)"에서 만듭니다</span></div>}
                 {form.link_type === "url" && <div className="f"><label>외부 주소</label><input value={form.target || ""} disabled={ro} placeholder="https://" onChange={(e) => set("target", e.target.value)} /></div>}
                 {form.link_type !== "none" && <label className="ck"><input type="checkbox" checked={!!form.new_window} disabled={ro} onChange={(e) => set("new_window", e.target.checked)} /> 새 창으로 열기</label>}
