@@ -5,12 +5,26 @@ const I = require(`${__hooks}/web_i18n.js`);
 
 const esc = (s) => String(s === undefined || s === null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 // 관리자 편집기 글(HTML): 스크립트·이벤트 속성·javascript: 주소 제거 (관리자만 쓰지만 계정 도용 대비)
+// 주소 값이 스크립트인지: 문자 참조(&#x61; &colon;)를 풀고 공백·제어 문자를 뺀 뒤 판단 (브라우저가 그렇게 읽음)
+const decodeEnt = (v) => String(v).replace(/&#x([0-9a-f]+);?/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(\d+);?/g, (_, d) => String.fromCharCode(+d))
+  .replace(/&colon;/gi, ":").replace(/&tab;/gi, "\t").replace(/&newline;/gi, "\n").replace(/&lpar;/gi, "(").replace(/&rpar;/gi, ")");
+const badUrl = (v) => { // 붙여 넣은 사진(data:image png·jpg·gif·webp)은 둠, svg는 스크립트가 들어갈 수 있어 막음
+  const u = decodeEnt(v).replace(/[\x00-\x20]+/g, "");
+  return /^(javascript|vbscript|data):/i.test(u) && !/^data:image\/(png|jpe?g|gif|webp)[;,]/i.test(u);
+};
+const URL_ATTR = /^(href|src|xlink:href|action|formaction|background|poster|srcset|data)$/i;
+const cleanTag = (tag) => tag.replace(/([\s/"'])([^\s/>"'=]+)(\s*=\s*("[^"]*"|'[^']*'|[^\s>]*))?/g, (all, pre, name, eqv, val) => {
+  if (/^on/i.test(name) || /^(srcdoc|formaction)$/i.test(name)) return pre; // 이벤트 속성
+  const v = val ? val.replace(/^["']|["']$/g, "") : "";
+  if (URL_ATTR.test(name) && badUrl(v)) return `${pre}${name}="#"`;
+  if (/^style$/i.test(name) && /javascript|expression\s*\(|behavior|-moz-binding/i.test(decodeEnt(v))) return pre;
+  return all;
+});
 const clean = (h) => String(h || "")
-  .replace(/<(script|style|object|embed|form|textarea|select)[\s\S]*?<\/\1\s*>/gi, "")
-  .replace(/<\/?(script|style|object|embed|link|meta|base|form|input|button|textarea|select)\b[^>]*>/gi, "")
+  .replace(/<(script|style|object|embed|form|textarea|select|template|noscript)[\s\S]*?<\/\1\s*>/gi, "")
+  .replace(/<\/?(script|style|object|embed|link|meta|base|form|input|button|textarea|select|template|noscript|frame|frameset|applet)\b[^>]*>/gi, "")
   .replace(/<iframe\b(?![^>]*src\s*=\s*["']https:\/\/(www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com)\/)[^>]*>[\s\S]*?<\/iframe>/gi, "")
-  .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-  .replace(/(href|src|xlink:href)\s*=\s*(["']?)\s*(javascript|vbscript|data):/gi, "$1=$2#");
+  .replace(/<[a-z][a-z0-9:-]*\b[^>]*>/gi, cleanTag);
 const json = (r, f) => { try { const s = r.getString(f); return s && s !== "null" ? JSON.parse(s) : null; } catch (_) { return null; } };
 const day = (v) => (v ? String(v).slice(0, 10).replace(/-/g, ".") : "");
 const fileUrl = (r, name, thumb) => (name ? `/api/files/${r.collection().name}/${r.id}/${encodeURIComponent(name)}${thumb ? "?thumb=" + thumb : ""}` : "");
@@ -30,7 +44,8 @@ function ctx(e) {
   const lang = en ? "en" : "ko";
   const q = (k) => String(e.request.url.query().get(k) || "");
   const c = { e, en, lang, path, q, base: en ? "/en" : "", ua: e.request.userAgent ? e.request.userAgent() : "" };
-  c.url = (p) => (/^(https?:|mailto:|tel:|#)/.test(p || "") ? p : (c.base + (p === "/" && en ? "" : p || "/")) || "/");
+  // 관리자가 넣은 주소: 바깥 주소는 그대로, 홈페이지 주소는 영문이면 /en 붙임, 스크립트 주소는 막음
+  c.url = (p) => (badUrl(p || "") ? "#" : /^(https?:|mailto:|tel:|#)/.test(p || "") ? p : (c.base + (p === "/" && en ? "" : p || "/")) || "/");
   c.alt = (toEn) => (toEn ? "/en" : "") + (path === "/" ? (toEn ? "" : "/") : path) || "/";
 
   // 다국어 문구
@@ -61,7 +76,7 @@ function ctx(e) {
   c.name = (m) => (en ? m.getString("name_en") : m.getString("name_ko"));
   c.href = (m) => {
     const t = m.getString("link_type");
-    if (t === "url") return m.getString("target") || "#";
+    if (t === "url") return badUrl(m.getString("target")) ? "#" : m.getString("target") || "#";
     if (t === "none") { const k = c.kids(m)[0]; return k ? c.href(k) : "#"; }
     return c.url("/" + m.getString("slug").replace(/^\/+/, ""));
   };
@@ -166,8 +181,8 @@ function logo(c, dark) {
 
 function footer(c) {
   const T = c.T, S = c.S;
-  const fam = (json(c.st, "family") || []).filter((f) => f && f.name);
-  const sns = (json(c.st, "sns") || []).filter((x) => x && x.url);
+  const fam = (json(c.st, "family") || []).filter((f) => f && f.name).map((f) => (badUrl(f.url || "") ? Object.assign({}, f, { url: "" }) : f));
+  const sns = (json(c.st, "sns") || []).filter((x) => x && x.url && !badUrl(x.url));
   const name = c.en ? S("name_en") || S("name_ko") : S("name_ko");
   return `<footer class="ft"><div class="wrap">
  <div class="top"><div><a class="pv" href="${c.url("/privacy")}">${esc(T("footer.privacy"))}</a><a href="${c.url("/terms")}">${esc(T("footer.terms"))}</a><a href="${c.url("/email-policy")}">${esc(T("footer.noemail"))}</a><a href="${c.url("/sitemap")}">${esc(T("footer.sitemap"))}</a></div>
@@ -212,4 +227,4 @@ function popups(c, o) {
   }).join("")}</div>`;
 }
 
-module.exports = { esc, clean, json, day, fileUrl, list, count, first, nowStr, ctx, page, isMobileUA };
+module.exports = { esc, clean, badUrl, json, day, fileUrl, list, count, first, nowStr, ctx, page, isMobileUA };

@@ -1,6 +1,7 @@
 """관리자 5단계(페이지 편집·다국어 문구·검색 노출·접속 통계·변경 이력) 화면 점검
 사용: py -3.10 admin/tests/ui_test5.py   (5183·8095 개발 서버)
 """
+import re as _re
 import os, pathlib, sys, uuid, requests
 from playwright.sync_api import sync_playwright
 
@@ -30,6 +31,7 @@ try:
 
      # 페이지 편집
      pg.goto(URL + "#/page"); pg.wait_for_selector(".bitem"); pg.wait_for_timeout(800)
+     pg.select_option("select[aria-label='페이지']", page0["id"]); pg.wait_for_timeout(800)  # 페이지가 여러 개 — 인사말로
      n0 = pg.locator(".bitem").count()
      check(f"블록 목록·가운데 미리보기 ({n0}개)", n0 >= 3 and pg.locator(".canvas .blk").count() == n0)
      pg.locator(".bitem").first.click(); pg.locator(".props input").nth(1).fill("화면시험 인사말")
@@ -63,7 +65,7 @@ try:
      check("영문 입력·저장", requests.get(f"{PB}/api/collections/i18n/records/{miss0['id']}").json()["en"].startswith("Inquiry received") and pg.inner_text(".panel-hd .cnt") != m0)
 
      # 검색 노출
-     pg.goto(URL + "#/seo"); pg.wait_for_selector(".pp tbody tr"); pg.locator(".pp tbody tr", has_text="/projects").click(); pg.wait_for_timeout(300)
+     pg.goto(URL + "#/seo"); pg.wait_for_selector(".pp tbody tr"); pg.locator(".pp tbody tr").filter(has=pg.locator("td", has_text=_re.compile(r"^/projects$"))).click(); pg.wait_for_timeout(300)
      t = "한방유비스 수행 실적 — 공항·초고층·플랜트 소방 프로젝트 모음 시험"
      pg.locator(".pp .panel").first.locator("input").nth(2).fill(t)
      check("제목 글자 수·미리보기", f"{len(t)}/40자" in pg.inner_text(".pp") and t in pg.inner_text(".serp"))

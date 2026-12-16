@@ -50,8 +50,9 @@ routerAdd("GET", "/sitemap.xml", (e) => {
   const paths = { "/": 1 };
   const meta = {}, skip = {}; // 검색 노출 › 페이지별 사이트맵 우선순위·갱신 주기·제외
   try { $app.findRecordsByFilter("seo_pages", "path != ''", "sort", 500, 0).forEach((r) => { const p = r.getString("path"); if (r.getBool("no_sitemap")) { skip[p] = 1; return; } paths[p] = 1; meta[p] = { pr: r.getFloat("priority"), cf: r.getString("changefreq") }; }); } catch (_) {}
-  try { $app.findRecordsByFilter("menus", "visible = true && slug != '' && (link_type = 'page' || link_type = 'board')", "sort", 500, 0).forEach((r) => (paths["/" + r.getString("slug").replace(/^\/+/, "")] = 1)); } catch (_) {}
+  try { $app.findRecordsByFilter("menus", "visible = true && slug != '' && (link_type = 'page' || link_type = 'board' || link_type = 'app')", "sort", 500, 0).forEach((r) => (paths["/" + r.getString("slug").replace(/^\/+/, "")] = 1)); } catch (_) {}
   try { $app.findRecordsByFilter("pages", "published != ''", "", 500, 0).forEach((r) => (paths["/" + r.getString("slug").replace(/^\/+/, "")] = 1)); } catch (_) {}
+  try { $app.findRecordsByFilter("menus", "visible = false && slug != ''", "", 500, 0).forEach((r) => (skip["/" + r.getString("slug").replace(/^\/+/, "")] = 1)); } catch (_) {} // 숨긴 메뉴 주소는 빼기
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const url = (p) => {
     const ko = base + (p === "/" ? "/" : p), en = base + "/en" + (p === "/" ? "/" : p);

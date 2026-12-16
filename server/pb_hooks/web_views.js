@@ -22,6 +22,8 @@ function handle(e) {
       if (pm && pm.getString("link_type") === "board") return detailView(c, pm, slug.slice(k + 1));
     }
     if (fixed[slug]) return e.html(200, fixed[slug](c, slug));
+    // 숨긴 메뉴의 주소는 페이지가 있어도 열지 않음 (메뉴 없이 만든 페이지는 주소로 열림)
+    if (first("menus", "slug = {:s} && visible = false", { s: slug })) return notFound(c);
     const pr = first("pages", "slug = {:s} && published != ''", { s: slug });
     if (pr) return e.html(200, pageView(c, null, pr));
     return notFound(c);
@@ -185,7 +187,7 @@ function topOf(c, m) { let t = m; while (t && t.getString("parent")) { const p =
 
 function menuView(c, m) {
   const t = m.getString("link_type"), target = m.getString("target");
-  if (t === "url") return c.e.redirect(302, target || c.url("/"));
+  if (t === "url") return W.badUrl(target) ? notFound(c) : c.e.redirect(302, target || c.url("/"));
   if (t === "none") { const k = c.kids(m)[0]; return k ? c.e.redirect(302, c.href(k)) : notFound(c); }
   const top = topOf(c, m);
   const slug = m.getString("slug");
@@ -228,7 +230,7 @@ function blocksOf(c, pr) {
       html += `<section class="blk b-cta"><div class="wrap"${bg}><strong>${esc(L(b.h))}</strong><a href="${esc(href)}">${esc(L(b.p) || c.T("header.contact"))}</a></div></section>`;
     } else if (b.t === "links") {
       const ls = (b.links || []).filter((x) => x && x.url);
-      html += `<section class="${cls} b-links"${bg}><div class="wrap">${L(b.h) ? `<h2>${esc(L(b.h))}</h2>` : ""}<ul>${ls.map((x) => `<li><a href="${esc(x.url)}"${/^https?:/.test(x.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(L(x.t))}</a>${L(x.sub) ? `<small>${esc(L(x.sub))}</small>` : ""}</li>`).join("")}</ul></div></section>`;
+      html += `<section class="${cls} b-links"${bg}><div class="wrap">${L(b.h) ? `<h2>${esc(L(b.h))}</h2>` : ""}<ul>${ls.map((x) => `<li><a href="${esc(c.url(x.url))}"${/^https?:/.test(x.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(L(x.t))}</a>${L(x.sub) ? `<small>${esc(L(x.sub))}</small>` : ""}</li>`).join("")}</ul></div></section>`;
     }
   });
   return { hero, html };

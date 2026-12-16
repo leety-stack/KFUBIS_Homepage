@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # ── 메뉴 관리 ──
     pg.goto(URL + "#/menu"); pg.wait_for_selector(".tree .node"); pg.wait_for_timeout(500)
     tops = lambda: pg.locator(".tree > ul > li > .node b").all_inner_texts()
-    before = tops(); check(f"메뉴 1단 {len(before)}개", len(before) == 6)
+    before = tops(); check(f"메뉴 1단 {len(before)}개", len(before) == 8)  # 시안 A 메뉴 구조(12/16): 7개 + 사업 문의
     pg.locator(".tree > ul > li > .node").nth(2).drag_to(pg.locator(".tree > ul > li > .node").nth(0)); pg.wait_for_timeout(1200)
     after = tops(); check(f"끌어서 순서 변경 ({before[2]} → 맨 앞)", after[0] == before[2])
     pg.locator(".tree > ul > li > .node").nth(0).drag_to(pg.locator(".tree > ul > li > .node").nth(2)); pg.wait_for_timeout(1200)
